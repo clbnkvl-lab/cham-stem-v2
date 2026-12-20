@@ -8,7 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap&subset=vietnamese" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -43,14 +43,81 @@
       body { background: #ffffff !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
+      body.print-mode-cert #printArea { display: none !important; }
+      body.print-mode-cert #certPrintArea { display: block !important; }
+      body:not(.print-mode-cert) #certPrintArea { display: none !important; }
       .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
       table { width: 100% !important; border-collapse: collapse !important; font-size: 11px !important; }
       th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; vertical-align: top !important; }
       .avoid-break { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
+  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 12mm 10mm; }</style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- BATCH CERTIFICATE PRINT MODAL -->
+  <div id="certBatchModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 bg-slate-900 text-white">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold">In hàng loạt Giấy khen / Certificate (A4 ngang)</h3>
+          <p class="text-[11px] text-slate-300 mt-0.5">Chọn nhiều dự án để gộp thành một tài liệu nhiều trang (1 giấy khen / 1 trang A4 ngang).</p>
+        </div>
+        <button id="cbCloseBtn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-1.5 text-xs font-bold text-white">Đóng</button>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <label for="cbTemplate" class="block font-semibold text-slate-700 mb-1">Mẫu thiết kế áp dụng</label>
+          <select id="cbTemplate" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-800">
+            <option value="vn">1. Giấy khen Việt Nam (Đỏ son – Vàng kim)</option>
+            <option value="harvard">2. Harvard Crimson Classic</option>
+            <option value="oxford">3. Oxford Royal Crest</option>
+            <option value="mit">4. MIT Modernist Engineering</option>
+            <option value="stanford">5. Stanford Cardinal Editorial</option>
+            <option value="cambridge">6. Cambridge Heritage Teal</option>
+          </select>
+        </div>
+        <div>
+          <label for="cbAwardMode" class="block font-semibold text-slate-700 mb-1">Cách ghi danh hiệu / giải thưởng</label>
+          <select id="cbAwardMode" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-800">
+            <option value="auto">Tự động theo điểm (Nhất/Nhì/Ba/Chứng nhận)</option>
+            <option value="fixed">Dùng chung danh hiệu đang nhập ở form chính</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-end gap-1.5">
+          <button id="cbSelectAllBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold text-slate-700 hover:bg-slate-100">Chọn hết</button>
+          <button id="cbSelectHighBtn" type="button" class="rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-2 font-semibold text-emerald-800 hover:bg-emerald-100">≥ 80đ</button>
+          <button id="cbClearBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-semibold text-slate-600 hover:bg-slate-100">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-left">
+              <th class="p-2.5 border border-slate-200 w-10 text-center">In</th>
+              <th class="p-2.5 border border-slate-200">Nhóm / Lớp</th>
+              <th class="p-2.5 border border-slate-200">Tên dự án</th>
+              <th class="p-2.5 border border-slate-200 w-20 text-center">Điểm</th>
+              <th class="p-2.5 border border-slate-200 w-44">Danh hiệu dự kiến</th>
+            </tr>
+          </thead>
+          <tbody id="cbProjectRows"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-slate-50 border-t border-slate-200">
+        <span id="cbCountLabel" class="text-xs font-semibold text-slate-700">Đã chọn 0 dự án</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="cbDownloadHtmlBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition">Tải file in (.html)</button>
+          <button id="cbPreviewBtn" type="button" class="rounded-xl border border-brand-300 bg-brand-50 px-3.5 py-2 text-xs font-bold text-brand-800 hover:bg-brand-100 transition">Xem trước tất cả</button>
+          <button id="cbOpenTabBtn" type="button" class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-bold text-white hover:bg-brand-700 transition">Mở tab in hàng loạt</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl"></div>
@@ -64,6 +131,25 @@
         <button id="confirmCancel" type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Hủy</button>
         <button id="confirmOk" type="button" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Xác nhận</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Print Preview Modal (solves blocked iframe window.print & provides clear pre-print inspection) -->
+  <div id="printPreviewModal" class="no-print fixed inset-0 z-50 hidden flex-col bg-slate-900/80 backdrop-blur-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-4 py-3 text-white border-b border-slate-700">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="rounded bg-brand-600 px-2 py-0.5 text-[11px] font-bold">XEM TRƯỚC</span>
+        <span id="ppmTitle" class="text-xs sm:text-sm font-semibold truncate">Xem trước bản in</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="ppmOpenTabBtn" type="button" class="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-700 transition">Mở tab in mới (Khuyên dùng)</button>
+        <button id="ppmDirectPrintBtn" type="button" class="rounded-lg border border-slate-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition">In trực tiếp</button>
+        <button id="ppmDownloadHtmlBtn" type="button" class="rounded-lg border border-slate-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition">Tải file in (.html)</button>
+        <button id="ppmCloseBtn" type="button" class="rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-600 transition">Đóng</button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-auto p-4 sm:p-6">
+      <div id="ppmPaper" class="mx-auto bg-white shadow-2xl p-6 sm:p-8" style="max-width: 210mm;"></div>
     </div>
   </div>
 
@@ -85,7 +171,9 @@
           <button type="button" data-tab="score" class="tab-btn active rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Chấm điểm</button>
           <button type="button" data-tab="board" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Bảng xếp hạng <span id="navCount" class="ml-1 rounded-full bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-800">0</span></button>
           <button type="button" data-tab="compare" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Đối chiếu chuẩn quốc tế</button>
-          <button type="button" data-tab="foundations" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Cơ sở thiết kế tiêu chuẩn</button>
+          <button type="button" data-tab="foundations" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Cơ sở thiết kế</button>
+          <button type="button" data-tab="printsheet" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">In phiếu chấm</button>
+          <button type="button" data-tab="certificate" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-brand-800 bg-brand-50 border border-brand-200 hover:bg-brand-100 transition">Giấy khen / Certificate</button>
         </nav>
       </div>
     </div>
@@ -163,13 +251,74 @@
               <div>
                 <label for="categorySelect" class="block text-xs font-semibold text-slate-700 mb-1">Lĩnh vực dự án</label>
                 <select id="categorySelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
-                  <option value="Kỹ thuật & Công nghệ">Kỹ thuật &amp; Công nghệ</option>
+                <optgroup label="Khoa học Tự nhiên & Cơ bản">
+                  <option value="Vật lý & Thiên văn học">Vật lý &amp; Thiên văn học</option>
                   <option value="Vật lý & Năng lượng">Vật lý &amp; Năng lượng</option>
-                  <option value="Hóa học & Vật liệu">Hóa học &amp; Vật liệu</option>
-                  <option value="Sinh học & Môi trường">Sinh học &amp; Môi trường</option>
-                  <option value="Tin học & IoT / AI">Tin học &amp; IoT / AI</option>
-                  <option value="Toán học & Mô hình hóa">Toán học &amp; Mô hình hóa</option>
-                </select>
+                  <option value="Hóa học & Vật liệu hóa học">Hóa học &amp; Vật liệu hóa học</option>
+                  <option value="Sinh học & Vi sinh vật">Sinh học &amp; Vi sinh vật</option>
+                  <option value="Khoa học Trái đất & Địa chất">Khoa học Trái đất &amp; Địa chất</option>
+                  <option value="Khí tượng – Thủy văn & Biến đổi khí hậu">Khí tượng – Thủy văn &amp; Biến đổi khí hậu</option>
+                  <option value="Toán học & Thống kê ứng dụng">Toán học &amp; Thống kê ứng dụng</option>
+                </optgroup>
+                <optgroup label="Kỹ thuật, Cơ khí & Chế tạo">
+                  <option value="Kỹ thuật & Công nghệ">Kỹ thuật &amp; Công nghệ</option>
+                  <option value="Kỹ thuật Cơ khí & Chế tạo máy">Kỹ thuật Cơ khí &amp; Chế tạo máy</option>
+                  <option value="Kỹ thuật Điện – Điện tử & Tự động hóa">Kỹ thuật Điện – Điện tử &amp; Tự động hóa</option>
+                  <option value="Kỹ thuật Robot & Cơ điện tử">Kỹ thuật Robot &amp; Cơ điện tử</option>
+                  <option value="Kỹ thuật Xây dựng & Kiến trúc">Kỹ thuật Xây dựng &amp; Kiến trúc</option>
+                  <option value="Khoa học Vật liệu & Công nghệ Nano">Khoa học Vật liệu &amp; Công nghệ Nano</option>
+                  <option value="Giao thông vận tải & Hàng không – Vũ trụ">Giao thông vận tải &amp; Hàng không – Vũ trụ</option>
+                </optgroup>
+                <optgroup label="Công nghệ thông tin, Số hóa & AI">
+                  <option value="Trí tuệ nhân tạo & Học máy">Trí tuệ nhân tạo &amp; Học máy</option>
+                  <option value="Phần mềm – Ứng dụng & Web">Phần mềm – Ứng dụng &amp; Web</option>
+                  <option value="Khoa học dữ liệu & An ninh mạng">Khoa học dữ liệu &amp; An ninh mạng</option>
+                  <option value="Internet vạn vật (IoT) & Nhà thông minh">Internet vạn vật (IoT) &amp; Nhà thông minh</option>
+                  <option value="Thực tế ảo / Tăng cường (VR/AR) & Mô phỏng">Thực tế ảo / Tăng cường (VR/AR) &amp; Mô phỏng</option>
+                  <option value="Công nghệ tài chính (FinTech) & Blockchain">Công nghệ tài chính (FinTech) &amp; Blockchain</option>
+                </optgroup>
+                <optgroup label="Năng lượng & Môi trường">
+                  <option value="Năng lượng tái tạo & Năng lượng sạch">Năng lượng tái tạo &amp; Năng lượng sạch</option>
+                  <option value="Tiết kiệm năng lượng & Công trình xanh">Tiết kiệm năng lượng &amp; Công trình xanh</option>
+                  <option value="Xử lý nước, không khí & Kiểm soát ô nhiễm">Xử lý nước, không khí &amp; Kiểm soát ô nhiễm</option>
+                  <option value="Quản lý rác thải & Kinh tế tuần hoàn">Quản lý rác thải &amp; Kinh tế tuần hoàn</option>
+                  <option value="Bảo tồn thiên nhiên & Đa dạng sinh học">Bảo tồn thiên nhiên &amp; Đa dạng sinh học</option>
+                </optgroup>
+                <optgroup label="Y tế, Sức khỏe & Đời sống">
+                  <option value="Y học & Chăm sóc sức khỏe cộng đồng">Y học &amp; Chăm sóc sức khỏe cộng đồng</option>
+                  <option value="Y sinh học & Dược phẩm">Y sinh học &amp; Dược phẩm</option>
+                  <option value="Dinh dưỡng & An toàn thực phẩm">Dinh dưỡng &amp; An toàn thực phẩm</option>
+                  <option value="Thể dục – Thể thao & Phục hồi chức năng">Thể dục – Thể thao &amp; Phục hồi chức năng</option>
+                  <option value="Tâm lý học & Sức khỏe tinh thần">Tâm lý học &amp; Sức khỏe tinh thần</option>
+                  <option value="Thiết bị hỗ trợ người khuyết tật & Người cao tuổi">Thiết bị hỗ trợ người khuyết tật &amp; Người cao tuổi</option>
+                </optgroup>
+                <optgroup label="Nông – Lâm – Ngư nghiệp & Sinh thái">
+                  <option value="Nông nghiệp thông minh & Công nghệ cao">Nông nghiệp thông minh &amp; Công nghệ cao</option>
+                  <option value="Thủy sản & Chăn nuôi bền vững">Thủy sản &amp; Chăn nuôi bền vững</option>
+                  <option value="Lâm nghiệp & Cảnh quan đô thị">Lâm nghiệp &amp; Cảnh quan đô thị</option>
+                  <option value="Công nghệ sinh học & Giống cây trồng">Công nghệ sinh học &amp; Giống cây trồng</option>
+                </optgroup>
+                <optgroup label="Kinh tế, Xã hội & Quản trị">
+                  <option value="Kinh doanh, Khởi nghiệp & Thương mại điện tử">Kinh doanh, Khởi nghiệp &amp; Thương mại điện tử</option>
+                  <option value="Tài chính cá nhân & Quản trị nguồn lực">Tài chính cá nhân &amp; Quản trị nguồn lực</option>
+                  <option value="Đô thị thông minh & Quản lý công">Đô thị thông minh &amp; Quản lý công</option>
+                  <option value="An toàn cộng đồng & Phòng cháy chữa cháy">An toàn cộng đồng &amp; Phòng cháy chữa cháy</option>
+                  <option value="Luật pháp, Hành chính & Chính sách công">Luật pháp, Hành chính &amp; Chính sách công</option>
+                </optgroup>
+                <optgroup label="Giáo dục, Văn hóa & Nghệ thuật">
+                  <option value="Giáo dục & Học liệu số (EdTech)">Giáo dục &amp; Học liệu số (EdTech)</option>
+                  <option value="Ngôn ngữ, Truyền thông & Báo chí số">Ngôn ngữ, Truyền thông &amp; Báo chí số</option>
+                  <option value="Mỹ thuật, Thiết kế công nghiệp & Đồ họa">Mỹ thuật, Thiết kế công nghiệp &amp; Đồ họa</option>
+                  <option value="Âm nhạc, Điện ảnh & Đa phương tiện">Âm nhạc, Điện ảnh &amp; Đa phương tiện</option>
+                  <option value="Bảo tồn di sản, Lịch sử & Du lịch thông minh">Bảo tồn di sản, Lịch sử &amp; Du lịch thông minh</option>
+                </optgroup>
+                <optgroup label="Đời sống Gia đình & Tiêu dùng">
+                  <option value="Gia dụng thông minh & Tiện ích sinh hoạt">Gia dụng thông minh &amp; Tiện ích sinh hoạt</option>
+                  <option value="Thời trang, Dệt may & Tiêu dùng bền vững">Thời trang, Dệt may &amp; Tiêu dùng bền vững</option>
+                  <option value="Chế biến & Bảo quản thực phẩm">Chế biến &amp; Bảo quản thực phẩm</option>
+                  <option value="Du lịch, Khách sạn & Dịch vụ đời sống">Du lịch, Khách sạn &amp; Dịch vụ đời sống</option>
+                </optgroup>
+              </select>
               </div>
 
               <div>
@@ -223,10 +372,19 @@
                   <h3 class="text-sm font-bold text-slate-900">Phụ lục ảnh minh chứng (nhúng Base64)</h3>
                   <p class="text-xs text-slate-500">Ảnh mã hóa trực tiếp trong dữ liệu, đảm bảo hiển thị đầy đủ khi in PDF hoặc xuất Word.</p>
                 </div>
-                <label class="cursor-pointer rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100 transition">
-                  + Thêm ảnh minh chứng
-                  <input id="photoInput" type="file" accept="image/*" multiple class="hidden">
-                </label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="photoSizeMode" title="Kích thước hiển thị ảnh minh chứng" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-brand-600 focus:outline-none">
+                    <option value="medium" selected>Cỡ ảnh: Vừa (3 cột)</option>
+                    <option value="small">Cỡ ảnh: Nhỏ (4 cột)</option>
+                    <option value="large">Cỡ ảnh: Lớn (2 cột)</option>
+                    <option value="full">Cỡ ảnh: Toàn khung (1 cột)</option>
+                    <option value="original">Giữ nguyên kích thước gốc</option>
+                  </select>
+                  <label class="cursor-pointer rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100 transition">
+                    + Thêm ảnh minh chứng
+                    <input id="photoInput" type="file" accept="image/*" multiple class="hidden">
+                  </label>
+                </div>
               </div>
               <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-2"></div>
             </div>
@@ -491,6 +649,494 @@
         <div id="foundationsList" class="mt-4 space-y-4"></div>
       </div>
     </section>
+
+    <!-- TAB 5: PRINT SCORE SHEET STUDIO -->
+    <section id="tab-printsheet" class="hidden space-y-5">
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Xem trước &amp; in phiếu chấm dự án STEM (A4 dọc)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Chọn dự án, tùy biến đầy đủ thông tin hiển thị trên phiếu rồi xem trước, in PDF hoặc xuất Word.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="psPreviewModalBtn" type="button" class="rounded-xl bg-brand-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-brand-700 transition">Xem trước &amp; In phiếu (A4)</button>
+            <button id="psPrintBtn" type="button" class="rounded-xl border border-brand-300 bg-brand-50 px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-800 hover:bg-brand-100 transition">Mở tab in ngay</button>
+            <button id="psWordBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 hover:bg-slate-50 transition">Xuất Word (.doc)</button>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
+          <div>
+            <label for="psProjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">Chọn dự án cần in</label>
+            <select id="psProjectSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"></select>
+          </div>
+          <div>
+            <label for="psDateMode" class="block text-xs font-semibold text-slate-700 mb-1">Ngày hiển thị ở mục chữ ký</label>
+            <select id="psDateMode" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800">
+              <option value="score">Ngày chấm điểm</option>
+              <option value="print">Ngày in thực tế</option>
+              <option value="custom">Ngày tùy chọn…</option>
+            </select>
+            <input id="psCustomDate" type="date" class="hidden mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800">
+          </div>
+          <div class="flex flex-col justify-center gap-1.5 pt-2 sm:pt-3">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowSubtitle" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện dòng “Chuẩn áp dụng: …”
+            </label>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowDesc" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện mô tả chi tiết tiêu chí
+            </label>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowMembers" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện bảng thành viên nhóm
+            </label>
+          </div>
+          <div class="flex flex-col justify-center gap-1.5 pt-1 sm:pt-3">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowMentor" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện Người hướng dẫn / Mentor
+            </label>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowPhotos" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện phụ lục ảnh minh chứng
+            </label>
+            <select id="psPhotoSizeMode" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700">
+              <option value="medium">Cỡ ảnh in: Vừa (3 cột)</option>
+              <option value="small">Cỡ ảnh in: Nhỏ (4 cột)</option>
+              <option value="large">Cỡ ảnh in: Lớn (2 cột)</option>
+              <option value="full">Cỡ ảnh in: Toàn khung (1 cột)</option>
+              <option value="original">Giữ nguyên kích thước gốc</option>
+            </select>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="psShowSignatures" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiện khung chữ ký xác nhận
+            </label>
+          </div>
+        </div>
+
+        <!-- Customizable Fields Panel -->
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <button id="psToggleCustomBtn" type="button" class="inline-flex items-center gap-2 text-xs font-bold text-brand-700 hover:text-brand-800">
+              <span id="psToggleCustomIcon">▾</span>
+              Tùy biến thông tin trên phiếu chấm trước khi in
+            </button>
+            <button id="psResetCustomBtn" type="button" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition">
+              Khôi phục từ dữ liệu gốc
+            </button>
+          </div>
+
+          <div id="psCustomPanel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-xl bg-slate-50/80 border border-slate-200/80 p-3.5">
+            <div>
+              <label for="psCustomSchool" class="block text-[11px] font-semibold text-slate-600 mb-1">Đơn vị / Trường</label>
+              <input id="psCustomSchool" type="text" placeholder="Trường THCS Trưng Vương" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomTitle" class="block text-[11px] font-semibold text-slate-600 mb-1">Tiêu đề phiếu chấm</label>
+              <input id="psCustomTitle" type="text" placeholder="PHIẾU ĐÁNH GIÁ DỰ ÁN STEM (CHUẨN QUỐC TẾ)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psSubtitlePreset" class="block text-[11px] font-semibold text-slate-600 mb-1">Phụ đề / Chuẩn áp dụng (chọn nhanh)</label>
+              <select id="psSubtitlePreset" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 mb-1.5 focus:border-brand-600 focus:outline-none">
+                <option value="Chuẩn áp dụng: Chuẩn Khoa học Kỹ thuật Quốc tế Regeneron ISEF">Regeneron ISEF</option>
+                <option value="Chuẩn áp dụng: Quy trình Thiết kế Kỹ thuật NASA & ABET (EDP)">NASA &amp; ABET (EDP)</option>
+                <option value="Chuẩn áp dụng: Chuẩn Khoa học Thế hệ mới NGSS 3D & BSCS 5E">NGSS 3D &amp; BSCS 5E</option>
+                <option value="Chuẩn áp dụng: Chuẩn Thiết kế Quốc tế IB MYP Design">IB MYP Design</option>
+                <option value="Chuẩn áp dụng: Phân tầng Nhận thức Bloom Cải tiến & SOLO">Bloom Cải tiến &amp; SOLO</option>
+                <option value="__custom__">Tùy chỉnh nội dung…</option>
+              </select>
+              <input id="psCustomSubtitle" type="text" placeholder="Chuẩn áp dụng: ..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomCode" class="block text-[11px] font-semibold text-slate-600 mb-1">Mã phiếu</label>
+              <input id="psCustomCode" type="text" placeholder="Nhom01_MANGNANG" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono focus:border-brand-600 focus:outline-none">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="psCustomProjectName" class="block text-[11px] font-semibold text-slate-600 mb-1">Tên dự án</label>
+              <input id="psCustomProjectName" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomGroup" class="block text-[11px] font-semibold text-slate-600 mb-1">Mã / Số nhóm</label>
+              <input id="psCustomGroup" type="text" placeholder="Nhóm 01" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomTeamName" class="block text-[11px] font-semibold text-slate-600 mb-1">Tên nhóm (đặt riêng)</label>
+              <input id="psCustomTeamName" type="text" placeholder="Ví dụ: Đội Ánh Sáng Xanh" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+
+            <div>
+              <label for="psCategoryPreset" class="block text-[11px] font-semibold text-slate-600 mb-1">Lĩnh vực (chọn nhanh)</label>
+              <select id="psCategoryPreset" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 mb-1.5 focus:border-brand-600 focus:outline-none">
+                <optgroup label="Khoa học Tự nhiên & Cơ bản">
+                  <option value="Vật lý & Thiên văn học">Vật lý &amp; Thiên văn học</option>
+                  <option value="Vật lý & Năng lượng">Vật lý &amp; Năng lượng</option>
+                  <option value="Hóa học & Vật liệu hóa học">Hóa học &amp; Vật liệu hóa học</option>
+                  <option value="Sinh học & Vi sinh vật">Sinh học &amp; Vi sinh vật</option>
+                  <option value="Khoa học Trái đất & Địa chất">Khoa học Trái đất &amp; Địa chất</option>
+                  <option value="Khí tượng – Thủy văn & Biến đổi khí hậu">Khí tượng – Thủy văn &amp; Biến đổi khí hậu</option>
+                  <option value="Toán học & Thống kê ứng dụng">Toán học &amp; Thống kê ứng dụng</option>
+                </optgroup>
+                <optgroup label="Kỹ thuật, Cơ khí & Chế tạo">
+                  <option value="Kỹ thuật & Công nghệ">Kỹ thuật &amp; Công nghệ</option>
+                  <option value="Kỹ thuật Cơ khí & Chế tạo máy">Kỹ thuật Cơ khí &amp; Chế tạo máy</option>
+                  <option value="Kỹ thuật Điện – Điện tử & Tự động hóa">Kỹ thuật Điện – Điện tử &amp; Tự động hóa</option>
+                  <option value="Kỹ thuật Robot & Cơ điện tử">Kỹ thuật Robot &amp; Cơ điện tử</option>
+                  <option value="Kỹ thuật Xây dựng & Kiến trúc">Kỹ thuật Xây dựng &amp; Kiến trúc</option>
+                  <option value="Khoa học Vật liệu & Công nghệ Nano">Khoa học Vật liệu &amp; Công nghệ Nano</option>
+                  <option value="Giao thông vận tải & Hàng không – Vũ trụ">Giao thông vận tải &amp; Hàng không – Vũ trụ</option>
+                </optgroup>
+                <optgroup label="Công nghệ thông tin, Số hóa & AI">
+                  <option value="Trí tuệ nhân tạo & Học máy">Trí tuệ nhân tạo &amp; Học máy</option>
+                  <option value="Phần mềm – Ứng dụng & Web">Phần mềm – Ứng dụng &amp; Web</option>
+                  <option value="Khoa học dữ liệu & An ninh mạng">Khoa học dữ liệu &amp; An ninh mạng</option>
+                  <option value="Internet vạn vật (IoT) & Nhà thông minh">Internet vạn vật (IoT) &amp; Nhà thông minh</option>
+                  <option value="Thực tế ảo / Tăng cường (VR/AR) & Mô phỏng">Thực tế ảo / Tăng cường (VR/AR) &amp; Mô phỏng</option>
+                  <option value="Công nghệ tài chính (FinTech) & Blockchain">Công nghệ tài chính (FinTech) &amp; Blockchain</option>
+                </optgroup>
+                <optgroup label="Năng lượng & Môi trường">
+                  <option value="Năng lượng tái tạo & Năng lượng sạch">Năng lượng tái tạo &amp; Năng lượng sạch</option>
+                  <option value="Tiết kiệm năng lượng & Công trình xanh">Tiết kiệm năng lượng &amp; Công trình xanh</option>
+                  <option value="Xử lý nước, không khí & Kiểm soát ô nhiễm">Xử lý nước, không khí &amp; Kiểm soát ô nhiễm</option>
+                  <option value="Quản lý rác thải & Kinh tế tuần hoàn">Quản lý rác thải &amp; Kinh tế tuần hoàn</option>
+                  <option value="Bảo tồn thiên nhiên & Đa dạng sinh học">Bảo tồn thiên nhiên &amp; Đa dạng sinh học</option>
+                </optgroup>
+                <optgroup label="Y tế, Sức khỏe & Đời sống">
+                  <option value="Y học & Chăm sóc sức khỏe cộng đồng">Y học &amp; Chăm sóc sức khỏe cộng đồng</option>
+                  <option value="Y sinh học & Dược phẩm">Y sinh học &amp; Dược phẩm</option>
+                  <option value="Dinh dưỡng & An toàn thực phẩm">Dinh dưỡng &amp; An toàn thực phẩm</option>
+                  <option value="Thể dục – Thể thao & Phục hồi chức năng">Thể dục – Thể thao &amp; Phục hồi chức năng</option>
+                  <option value="Tâm lý học & Sức khỏe tinh thần">Tâm lý học &amp; Sức khỏe tinh thần</option>
+                  <option value="Thiết bị hỗ trợ người khuyết tật & Người cao tuổi">Thiết bị hỗ trợ người khuyết tật &amp; Người cao tuổi</option>
+                </optgroup>
+                <optgroup label="Nông – Lâm – Ngư nghiệp & Sinh thái">
+                  <option value="Nông nghiệp thông minh & Công nghệ cao">Nông nghiệp thông minh &amp; Công nghệ cao</option>
+                  <option value="Thủy sản & Chăn nuôi bền vững">Thủy sản &amp; Chăn nuôi bền vững</option>
+                  <option value="Lâm nghiệp & Cảnh quan đô thị">Lâm nghiệp &amp; Cảnh quan đô thị</option>
+                  <option value="Công nghệ sinh học & Giống cây trồng">Công nghệ sinh học &amp; Giống cây trồng</option>
+                </optgroup>
+                <optgroup label="Kinh tế, Xã hội & Quản trị">
+                  <option value="Kinh doanh, Khởi nghiệp & Thương mại điện tử">Kinh doanh, Khởi nghiệp &amp; Thương mại điện tử</option>
+                  <option value="Tài chính cá nhân & Quản trị nguồn lực">Tài chính cá nhân &amp; Quản trị nguồn lực</option>
+                  <option value="Đô thị thông minh & Quản lý công">Đô thị thông minh &amp; Quản lý công</option>
+                  <option value="An toàn cộng đồng & Phòng cháy chữa cháy">An toàn cộng đồng &amp; Phòng cháy chữa cháy</option>
+                  <option value="Luật pháp, Hành chính & Chính sách công">Luật pháp, Hành chính &amp; Chính sách công</option>
+                </optgroup>
+                <optgroup label="Giáo dục, Văn hóa & Nghệ thuật">
+                  <option value="Giáo dục & Học liệu số (EdTech)">Giáo dục &amp; Học liệu số (EdTech)</option>
+                  <option value="Ngôn ngữ, Truyền thông & Báo chí số">Ngôn ngữ, Truyền thông &amp; Báo chí số</option>
+                  <option value="Mỹ thuật, Thiết kế công nghiệp & Đồ họa">Mỹ thuật, Thiết kế công nghiệp &amp; Đồ họa</option>
+                  <option value="Âm nhạc, Điện ảnh & Đa phương tiện">Âm nhạc, Điện ảnh &amp; Đa phương tiện</option>
+                  <option value="Bảo tồn di sản, Lịch sử & Du lịch thông minh">Bảo tồn di sản, Lịch sử &amp; Du lịch thông minh</option>
+                </optgroup>
+                <optgroup label="Đời sống Gia đình & Tiêu dùng">
+                  <option value="Gia dụng thông minh & Tiện ích sinh hoạt">Gia dụng thông minh &amp; Tiện ích sinh hoạt</option>
+                  <option value="Thời trang, Dệt may & Tiêu dùng bền vững">Thời trang, Dệt may &amp; Tiêu dùng bền vững</option>
+                  <option value="Chế biến & Bảo quản thực phẩm">Chế biến &amp; Bảo quản thực phẩm</option>
+                  <option value="Du lịch, Khách sạn & Dịch vụ đời sống">Du lịch, Khách sạn &amp; Dịch vụ đời sống</option>
+                  <option value="__custom__">Lĩnh vực khác (tự nhập)…</option>
+                </optgroup>
+              </select>
+              <input id="psCustomCategory" type="text" placeholder="Nhập tên lĩnh vực tùy chỉnh…" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomMentor" class="block text-[11px] font-semibold text-slate-600 mb-1">Người hướng dẫn / Mentor</label>
+              <input id="psCustomMentor" type="text" placeholder="Ví dụ: Thầy Nguyễn Văn A" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomLocation" class="block text-[11px] font-semibold text-slate-600 mb-1">Địa danh dòng ngày ký</label>
+              <input id="psCustomLocation" type="text" placeholder="Hà Nội" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="psCustomGrade" class="block text-[11px] font-semibold text-slate-600 mb-1">Xếp loại hiển thị</label>
+              <input id="psCustomGrade" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold text-slate-800">Danh sách thành viên nhóm (in kèm phiếu chấm)</span>
+                  <p class="text-[10px] text-slate-500">Khai báo theo bảng: STT, Họ và tên, Lớp, Trường (tự động đồng bộ vào bản xem trước và bản in).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="psFillMemberDefaultsBtn" type="button" class="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 transition">Điền nhanh trường</button>
+                  <button id="psAddMemberBtn" type="button" class="rounded-lg bg-brand-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-brand-700 transition">+ Thêm thành viên</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[460px]">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700">
+                      <th class="w-12 p-1.5 border border-slate-200 text-center font-bold">STT</th>
+                      <th class="p-1.5 border border-slate-200 text-left font-bold">Họ và tên</th>
+                      <th class="w-28 p-1.5 border border-slate-200 text-left font-bold">Lớp</th>
+                      <th class="p-1.5 border border-slate-200 text-left font-bold">Trường</th>
+                      <th class="w-12 p-1.5 border border-slate-200 text-center font-bold">Xóa</th>
+                    </tr>
+                  </thead>
+                  <tbody id="psMembersTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4 rounded-xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-800">Tùy biến khung chữ ký phiếu chấm</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                    Số chữ ký:
+                    <select id="psSignerCount" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-bold text-slate-800">
+                      <option value="2" selected>2 chữ ký</option>
+                      <option value="1">1 chữ ký</option>
+                      <option value="3">3 chữ ký</option>
+                      <option value="0">Không hiện chữ ký</option>
+                    </select>
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                    Khoảng trống ký:
+                    <select id="psSignerHeight" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-800">
+                      <option value="32">Gọn (32px)</option>
+                      <option value="48" selected>Vừa (48px)</option>
+                      <option value="68">Rộng (68px)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="psSignersGrid">
+                <div id="psSigner1Box" class="rounded-lg bg-slate-50 border border-slate-200/80 p-2 space-y-1.5">
+                  <p class="text-[10px] font-bold uppercase text-slate-500">Người ký 1</p>
+                  <input id="psCustomSigner1Role" type="text" value="Xác nhận của Trưởng ban Giám khảo" placeholder="Chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner1Name" type="text" placeholder="Họ và tên (để trống nếu ký tay)" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner1Note" type="text" value="(Ký và ghi rõ họ tên)" placeholder="Ghi chú dưới chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[10px] text-slate-600">
+                </div>
+                <div id="psSigner2Box" class="rounded-lg bg-slate-50 border border-slate-200/80 p-2 space-y-1.5">
+                  <p class="text-[10px] font-bold uppercase text-slate-500">Người ký 2</p>
+                  <input id="psCustomSigner2Role" type="text" value="Giám khảo chấm điểm" placeholder="Chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner2Name" type="text" placeholder="Tự lấy theo tên giám khảo" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner2Note" type="text" value="(Ký và ghi rõ họ tên)" placeholder="Ghi chú dưới chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[10px] text-slate-600">
+                </div>
+                <div id="psSigner3Box" class="hidden rounded-lg bg-slate-50 border border-slate-200/80 p-2 space-y-1.5">
+                  <p class="text-[10px] font-bold uppercase text-slate-500">Người ký 3</p>
+                  <input id="psCustomSigner3Role" type="text" value="Thư ký Hội đồng" placeholder="Chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner3Name" type="text" placeholder="Họ và tên (để trống nếu ký tay)" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <input id="psCustomSigner3Note" type="text" value="(Ký và ghi rõ họ tên)" placeholder="Ghi chú dưới chức danh" class="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-[10px] text-slate-600">
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4">
+              <label for="psCustomComment" class="block text-[11px] font-semibold text-slate-600 mb-1">Nhận xét chung &amp; khuyến nghị cải tiến (có thể sửa trước khi in)</label>
+              <textarea id="psCustomComment" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-brand-600 focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-screen A4 Sheet Preview -->
+      <div class="rounded-2xl bg-slate-200/70 p-3 sm:p-6 overflow-x-auto">
+        <div class="mx-auto w-full max-w-[210mm] min-w-[540px] rounded-xl bg-white border border-slate-300 shadow-lg p-6 sm:p-8">
+          <div id="psPreviewContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CERTIFICATE / GIẤY KHEN STUDIO -->
+    <section id="tab-certificate" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Controls -->
+        <div class="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Thiết kế Giấy khen / Certificate</h2>
+              <p class="text-xs text-slate-500 mt-0.5">6 mẫu sang trọng lấy cảm hứng từ các trường đại học danh tiếng thế giới.</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="certProjectSelect" class="block text-xs font-semibold text-slate-700 mb-1">Lấy dữ liệu từ dự án</label>
+            <select id="certProjectSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"></select>
+          </div>
+
+          <div>
+            <label for="certTemplate" class="block text-xs font-semibold text-slate-700 mb-1">Mẫu thiết kế (6 phong cách)</label>
+            <select id="certTemplate" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800">
+              <option value="vn">1. Giấy khen Việt Nam (Đỏ son – Vàng kim cổ điển)</option>
+              <option value="harvard">2. Harvard Crimson Classic (Cổ điển Đỏ Crimson &amp; Ngà)</option>
+              <option value="oxford">3. Oxford Royal Crest (Xanh Hoàng gia &amp; Vàng đồng)</option>
+              <option value="mit">4. MIT Modernist Engineering (Tối giản Công nghệ &amp; Kiến trúc)</option>
+              <option value="stanford">5. Stanford Cardinal Editorial (Học thuật Đương đại)</option>
+              <option value="cambridge">6. Cambridge Heritage Teal (Di sản Xanh ngọc &amp; Vàng sâm-panh)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="certAwardTitle" class="block text-xs font-semibold text-slate-700 mb-1">Danh hiệu / Giải thưởng</label>
+            <input id="certAwardTitle" type="text" placeholder="GIẢI NHẤT / FIRST PRIZE" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="certRecipient" class="block text-xs font-semibold text-slate-700 mb-1">Học sinh / Nhóm nhận thưởng</label>
+            <input id="certRecipient" type="text" placeholder="Nhóm 01 — Lớp 7A1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="certProjectTitle" class="block text-xs font-semibold text-slate-700 mb-1">Tên dự án ghi trên giấy khen</label>
+            <textarea id="certProjectTitle" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none"></textarea>
+          </div>
+
+          <div>
+            <label for="certOrg" class="block text-xs font-semibold text-slate-700 mb-1">Đơn vị / Trường cấp</label>
+            <input id="certOrg" type="text" value="Trường THCS Trưng Vương" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none">
+          </div>
+
+          <div>
+            <label for="certEvent" class="block text-xs font-semibold text-slate-700 mb-1">Tên sự kiện / Cuộc thi</label>
+            <input id="certEvent" type="text" value="NGÀY HỘI &amp; CUỘC THI DỰ ÁN STEM NĂM HỌC 2026 – 2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="certDate" class="block text-xs font-semibold text-slate-700 mb-1">Ngày cấp</label>
+              <input id="certDate" type="date" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+            <div>
+              <label for="certScoreLabel" class="block text-xs font-semibold text-slate-700 mb-1">Điểm / Xếp loại</label>
+              <input id="certScoreLabel" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs focus:border-brand-600 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">Thông tin người ký</span>
+              <select id="certSignerCount" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">
+                <option value="1">1 chữ ký</option>
+                <option value="2" selected>2 chữ ký</option>
+                <option value="3">3 chữ ký</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Người ký 1 (Trái / Duy nhất)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="certSigner1Role" type="text" value="HIỆU TRƯỞNG" placeholder="Chức danh" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <input id="certSigner1Name" type="text" value="Nguyễn Kiêm Tuấn" placeholder="Họ và tên" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <input id="certSigner1Org" type="text" value="Trường THCS Trưng Vương" placeholder="Đơn vị / Ghi chú phụ (tùy chọn)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px]">
+            </div>
+
+            <div id="certSigner2Wrap" class="space-y-1.5 pt-2 border-t border-slate-200">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Người ký 2 (Giữa / Phải)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="certSigner2Role" type="text" value="TRƯỞNG BAN GIÁM KHẢO" placeholder="Chức danh" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <input id="certSigner2Name" type="text" value="Hội Đồng Giám Khảo" placeholder="Họ và tên" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <input id="certSigner2Org" type="text" value="Hội đồng Đánh giá STEM" placeholder="Đơn vị / Ghi chú phụ (tùy chọn)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px]">
+            </div>
+
+            <div id="certSigner3Wrap" class="hidden space-y-1.5 pt-2 border-t border-slate-200">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Người ký 3 (Bên phải)</p>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="certSigner3Role" type="text" value="THƯ KÝ HỘI ĐỒNG" placeholder="Chức danh" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <input id="certSigner3Name" type="text" value="Đại diện Tổ KHTN" placeholder="Họ và tên" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+              </div>
+              <input id="certSigner3Org" type="text" value="Ban Tổ chức STEM" placeholder="Đơn vị / Ghi chú phụ (tùy chọn)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px]">
+            </div>
+          </div>
+
+          <!-- Seal / Emblem Image Customization -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">Con dấu / Biểu trưng (STEM Excellence)</span>
+              <select id="certSealMode" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">
+                <option value="preset" selected>Ảnh đề xuất</option>
+                <option value="upload">Tải ảnh riêng</option>
+                <option value="none">Không in ảnh</option>
+              </select>
+            </div>
+
+            <div id="certSealPresetWrap" class="space-y-2">
+              <select id="certSealPreset" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800">
+                <option value="stem_laurel">1. Huy hiệu STEM Excellence &amp; Nguyệt quế</option>
+                <option value="gold_laurel">2. Vòng nguyệt quế Vàng kim học thuật</option>
+                <option value="royal_shield">3. Khiên danh dự Hoàng gia</option>
+                <option value="ribbon_medal">4. Huân chương Ruy-băng đỏ vàng</option>
+                <option value="mit_atom">5. Biểu tượng Nguyên tử STEM hiện đại</option>
+              </select>
+              <div id="certSealThumbs" class="grid grid-cols-5 gap-1.5"></div>
+            </div>
+
+            <div id="certSealUploadWrap" class="hidden space-y-2">
+              <label class="flex items-center justify-center gap-2 rounded-lg border border-dashed border-brand-400 bg-white px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50 cursor-pointer transition">
+                <span>Chọn ảnh / logo (PNG, JPG, SVG)</span>
+                <input id="certSealUploadInput" type="file" accept="image/*" class="hidden">
+              </label>
+              <div class="flex items-center justify-between gap-2">
+                <select id="certSealShape" class="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px]">
+                  <option value="contain">Giữ nguyên tỉ lệ (khuyên dùng cho logo)</option>
+                  <option value="round">Cắt khung tròn</option>
+                  <option value="rounded">Bo góc vuông nhẹ</option>
+                </select>
+                <button id="certSealClearBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Xóa ảnh</button>
+              </div>
+              <p id="certSealUploadStatus" class="text-[10px] text-slate-500">Chưa tải ảnh riêng.</p>
+            </div>
+
+            <label class="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer pt-1">
+              <input id="certShowCode" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Hiển thị mã số chứng nhận (CERT-…)
+            </label>
+          </div>
+
+          <div class="pt-1 space-y-2">
+            <button id="certDownloadPngBtn" type="button" class="w-full rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-brand-700 transition">
+              Tải ảnh PNG độ nét cao (A4 ngang)
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="certPrintBtn" type="button" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition">
+                In mẫu này (A4)
+              </button>
+              <button id="certBatchOpenBtn" type="button" class="rounded-xl border border-brand-300 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-800 hover:bg-brand-100 transition">
+                In hàng loạt…
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Preview + Quick Swatches + Reference Sources -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+            <span>Bản xem trước trực tiếp (tỷ lệ A4 ngang 297 × 210 mm)</span>
+            <span id="certCodeBadge" class="font-mono font-semibold text-brand-800"></span>
+          </div>
+
+          <!-- Quick Visual Template Selector Strip -->
+          <div id="certTemplatePills" class="flex flex-wrap gap-2"></div>
+
+          <div class="rounded-2xl bg-slate-200/70 p-3 sm:p-5 overflow-x-auto">
+            <div id="certPreviewBox" class="mx-auto bg-white shadow-2xl" style="aspect-ratio: 297 / 210; min-width: 560px; max-width: 960px;"></div>
+          </div>
+
+          <!-- Design Reference Sources Card -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Nguồn tham khảo thiết kế &amp; cảm hứng thẩm mỹ</h3>
+                <p class="text-[11px] text-slate-500 mt-0.5">Danh mục các trường đại học và quy chuẩn học thuật được tham chiếu về bố cục, tỷ lệ chữ và bảng màu.</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">6 mẫu học thuật</span>
+            </div>
+            <div id="certRefList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+            <p class="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 leading-relaxed">
+              <strong>Lưu ý bản quyền:</strong> Các mẫu thiết kế chỉ lấy cảm hứng từ nguyên lý bố cục, bảng màu và phong cách chữ học thuật đặc trưng của các tổ chức/trường đại học kể trên để xây dựng bản mẫu riêng cho STEM Scoring Studio — không sao chép hay sử dụng logo, gia huy hoặc con dấu chính thức của các đơn vị đó.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- PRINT-ONLY A4 EVALUATION SHEET -->
@@ -562,6 +1208,11 @@
         <p id="pSignJudge" class="font-bold"></p>
       </div>
     </div>
+  </article>
+
+  <!-- PRINT-ONLY A4 LANDSCAPE CERTIFICATE -->
+  <article id="certPrintArea" class="print-only bg-white text-slate-900" style="width: 100%; height: 100%;">
+    <div id="certPrintContent"></div>
   </article>
 
   <script>
@@ -990,12 +1641,43 @@
       document.getElementById('scienceBanner').classList.toggle('hidden', !state.showScience);
     }
 
+    function getActiveLevelIndex(val, max) {
+      if (!val || val <= 0 || !max) return -1;
+      const r = val / max;
+      if (r <= 0.25) return 0;
+      if (r <= 0.50) return 1;
+      if (r <= 0.75) return 2;
+      return 3;
+    }
+
+    function syncCriterionUI(cid, max) {
+      const wrap = document.getElementById('criteriaList');
+      if (!wrap) return;
+      const val = parseFloat(state.scores[cid]) || 0;
+      const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+
+      const numInput = wrap.querySelector(`[data-score-input="${cid}"]`);
+      if (numInput && document.activeElement !== numInput) numInput.value = val;
+
+      const rangeInput = wrap.querySelector(`[data-range-input="${cid}"]`);
+      if (rangeInput && document.activeElement !== rangeInput) rangeInput.value = val;
+
+      const pctLabel = wrap.querySelector(`[data-pct-label="${cid}"]`);
+      if (pctLabel) pctLabel.textContent = `${pct}%`;
+
+      const activeIdx = getActiveLevelIndex(val, max);
+      wrap.querySelectorAll(`[data-level-btn="${cid}"]`).forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === activeIdx);
+      });
+    }
+
     function renderCriteria() {
       const fw = getCurrentFramework();
       const wrap = document.getElementById('criteriaList');
       wrap.innerHTML = fw.criteria.map((c, idx) => {
         const val = parseFloat(state.scores[c.id]) || 0;
         const pct = c.max > 0 ? Math.round((val / c.max) * 100) : 0;
+        const activeIdx = getActiveLevelIndex(val, c.max);
         const levelTargets = [
           Math.round(c.max * 0.25 * 2) / 2,
           Math.round(c.max * 0.50 * 2) / 2,
@@ -1023,9 +1705,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               ${c.levels.map((lDesc, lIdx) => {
                 const target = levelTargets[lIdx];
-                const isSel = Math.abs(val - target) < 0.01 && val > 0;
+                const isSel = lIdx === activeIdx;
                 return `
-                  <button type="button" data-level-btn="${c.id}" data-level-val="${target}" class="rubric-level-btn ${isSel ? 'selected' : ''} text-left rounded-lg border border-slate-200 bg-white p-2.5 hover:border-brand-400 transition">
+                  <button type="button" data-level-btn="${c.id}" data-level-val="${target}" data-level-max="${c.max}" class="rubric-level-btn ${isSel ? 'selected' : ''} text-left rounded-lg border border-slate-200 bg-white p-2.5 hover:border-brand-400 transition">
                     <div class="flex items-center justify-between gap-1 mb-1">
                       <span class="text-[11px] font-bold text-slate-800">${levelNames[lIdx]}</span>
                       <span class="text-[11px] font-extrabold text-brand-700 tabular-nums">${target}đ</span>
@@ -1036,9 +1718,11 @@
               }).join('')}
             </div>
 
-            <div class="flex items-center gap-3">
-              <input data-range-input="${c.id}" type="range" min="0" max="${c.max}" step="0.5" value="${val}" class="flex-1">
-              <span class="text-xs font-semibold text-slate-500 w-10 text-right tabular-nums">${pct}%</span>
+            <div class="flex items-center gap-2">
+              <button type="button" data-step-btn="${c.id}" data-step-delta="-1" data-step-max="${c.max}" class="w-7 h-7 rounded-lg border border-slate-300 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-100 active:scale-95 transition flex items-center justify-center shrink-0" title="Giảm 1 điểm">−</button>
+              <input data-range-input="${c.id}" data-range-max="${c.max}" type="range" min="0" max="${c.max}" step="0.5" value="${val}" class="flex-1">
+              <button type="button" data-step-btn="${c.id}" data-step-delta="1" data-step-max="${c.max}" class="w-7 h-7 rounded-lg border border-brand-300 bg-brand-50 text-brand-800 font-extrabold text-sm hover:bg-brand-100 active:scale-95 transition flex items-center justify-center shrink-0" title="Tăng 1 điểm">+</button>
+              <span data-pct-label="${c.id}" class="text-xs font-bold text-slate-600 w-10 text-right tabular-nums">${pct}%</span>
             </div>
 
             <input data-note-input="${c.id}" type="text" value="${escapeHtml(state.notes[c.id] || '')}" placeholder="Ghi chú minh chứng cho tiêu chí này (tùy chọn)..." class="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
@@ -1048,8 +1732,24 @@
 
       wrap.querySelectorAll('[data-level-btn]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.scores[btn.dataset.levelBtn] = parseFloat(btn.dataset.levelVal);
-          renderCriteria();
+          const cid = btn.dataset.levelBtn;
+          const max = parseFloat(btn.dataset.levelMax);
+          state.scores[cid] = parseFloat(btn.dataset.levelVal);
+          syncCriterionUI(cid, max);
+          updateLiveSummary();
+        });
+      });
+
+      wrap.querySelectorAll('[data-step-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.stepBtn;
+          const delta = parseFloat(btn.dataset.stepDelta);
+          const max = parseFloat(btn.dataset.stepMax);
+          let next = Math.round(((parseFloat(state.scores[cid]) || 0) + delta) * 10) / 10;
+          if (next < 0) next = 0;
+          if (next > max) next = max;
+          state.scores[cid] = next;
+          syncCriterionUI(cid, max);
           updateLiveSummary();
         });
       });
@@ -1057,9 +1757,9 @@
       wrap.querySelectorAll('[data-range-input]').forEach(inp => {
         inp.addEventListener('input', () => {
           const cid = inp.dataset.rangeInput;
+          const max = parseFloat(inp.dataset.rangeMax);
           state.scores[cid] = parseFloat(inp.value) || 0;
-          const numInput = wrap.querySelector(`[data-score-input="${cid}"]`);
-          if (numInput) numInput.value = state.scores[cid];
+          syncCriterionUI(cid, max);
           updateLiveSummary();
         });
       });
@@ -1072,8 +1772,7 @@
           if (isNaN(v) || v < 0) v = 0;
           if (v > max) v = max;
           state.scores[cid] = v;
-          const range = wrap.querySelector(`[data-range-input="${cid}"]`);
-          if (range) range.value = v;
+          syncCriterionUI(cid, max);
           updateLiveSummary();
         });
       });
@@ -1152,15 +1851,33 @@
       });
     }
 
+    function getPhotoLayoutConfig(mode) {
+      switch (mode) {
+        case 'small':
+          return { uiGrid: 'grid-cols-2 sm:grid-cols-4', uiImgCls: 'w-full h-24 object-cover', printGrid: 'repeat(4,1fr)', printImgStyle: 'width:100%;height:86px;object-fit:cover;display:block;' };
+        case 'large':
+          return { uiGrid: 'grid-cols-1 sm:grid-cols-2', uiImgCls: 'w-full h-56 object-cover', printGrid: 'repeat(2,1fr)', printImgStyle: 'width:100%;height:200px;object-fit:cover;display:block;' };
+        case 'full':
+          return { uiGrid: 'grid-cols-1', uiImgCls: 'w-full h-auto max-h-[520px] object-contain bg-white', printGrid: '1fr', printImgStyle: 'width:100%;height:auto;max-height:420px;object-fit:contain;display:block;margin:0 auto;' };
+        case 'original':
+          return { uiGrid: 'grid-cols-1', uiImgCls: 'w-auto max-w-full h-auto mx-auto block', printGrid: '1fr', printImgStyle: 'width:auto;max-width:100%;height:auto;display:block;margin:0 auto;' };
+        default: // medium
+          return { uiGrid: 'grid-cols-2 sm:grid-cols-3', uiImgCls: 'w-full h-36 object-cover', printGrid: 'repeat(3,1fr)', printImgStyle: 'width:100%;height:125px;object-fit:cover;display:block;' };
+      }
+    }
+
     function renderPhotos() {
       const grid = document.getElementById('photoGrid');
+      const mode = document.getElementById('photoSizeMode')?.value || 'medium';
+      const cfg = getPhotoLayoutConfig(mode);
+      grid.className = `grid ${cfg.uiGrid} gap-3 mt-2`;
       if (state.photos.length === 0) {
         grid.innerHTML = '<p class="col-span-full text-xs text-slate-400 italic">Chưa có ảnh minh chứng nào được đính kèm.</p>';
         return;
       }
       grid.innerHTML = state.photos.map((p, idx) => `
         <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-28 object-cover">
+          <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="${cfg.uiImgCls}">
           <button type="button" data-del-photo="${idx}" class="absolute top-1.5 right-1.5 rounded-full bg-slate-900/75 text-white w-6 h-6 text-xs font-bold hover:bg-red-600 transition">×</button>
           <p class="px-2 py-1 text-[10px] text-slate-600 truncate">${escapeHtml(p.name)}</p>
         </div>
@@ -1206,6 +1923,7 @@
         notes: { ...state.notes },
         overallComment: document.getElementById('overallComment').value.trim(),
         photos: [...state.photos],
+        photoSizeMode: document.getElementById('photoSizeMode')?.value || 'medium',
         total,
         grade
       };
@@ -1331,11 +2049,11 @@
       }
     }
 
-    async function handlePrint() {
-      populatePrintArea();
-      const imgs = Array.from(document.querySelectorAll('#printArea img'));
-      await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
-      setTimeout(() => window.print(), 120);
+    function handlePrint() {
+      const p = collectCurrentProject();
+      const html = buildScoreSheetHtml(p, { showDesc: true, showPhotos: true, dateMode: p.signDateMode || 'score' });
+      const title = getStandardFileName('pdf').replace(/\.pdf$/i, '');
+      openPrintPreviewModal(html, title, false);
     }
 
     function handleExportWord() {
@@ -1602,7 +2320,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['score', 'board', 'compare', 'foundations'].forEach(t => {
+      ['score', 'board', 'compare', 'foundations', 'printsheet', 'certificate'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1611,6 +2329,1474 @@
       if (tabName === 'board') renderLeaderboard();
       if (tabName === 'compare') renderComparisonTab();
       if (tabName === 'foundations') renderFoundationsTab();
+      if (tabName === 'printsheet') renderPrintSheetTab(false, true);
+      if (tabName === 'certificate') {
+        populateProjectSelectors();
+        renderCertTemplateMeta();
+        renderCertificatePreview();
+      }
+    }
+
+    function getProjectBySelectValue(val) {
+      if (!val || val === '__current__') return collectCurrentProject();
+      return state.projects.find(p => p.id === val) || collectCurrentProject();
+    }
+
+    function populateProjectSelectors() {
+      const options = [];
+      const cur = collectCurrentProject();
+      const curName = cur.projectName || 'Phiếu đang chấm (chưa lưu)';
+      options.push(`<option value="__current__">Đang chấm · ${escapeHtml(curName)} (${(cur.total || 0).toFixed(1)}đ)</option>`);
+      state.projects.forEach(p => {
+        options.push(`<option value="${p.id}">Nhóm ${padGroup(p.groupCode)} · ${escapeHtml((p.projectName || '').slice(0, 46))} (${(p.total || 0).toFixed(1)}đ)</option>`);
+      });
+      const optsHtml = options.join('');
+      ['psProjectSelect', 'certProjectSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = optsHtml;
+        if (prev && Array.from(el.options).some(o => o.value === prev)) {
+          el.value = prev;
+        } else if (state.projects.length > 0 && !cur.projectName) {
+          el.value = state.projects[0].id;
+        }
+      });
+    }
+
+    let psMembers = [
+      { name: '', className: '', school: 'Trường THCS Trưng Vương' }
+    ];
+
+    function renderPsMembersEditor() {
+      const tbody = document.getElementById('psMembersTbody');
+      if (!tbody) return;
+      if (!psMembers.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-3 text-center text-[11px] text-slate-400 border border-slate-200">Chưa có thành viên nào. Nhấn “+ Thêm thành viên” để khai báo.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = psMembers.map((m, idx) => `
+        <tr>
+          <td class="p-1.5 border border-slate-200 text-center font-semibold text-slate-600">${idx + 1}</td>
+          <td class="p-1 border border-slate-200">
+            <input type="text" data-midx="${idx}" data-mfield="name" value="${escapeHtml(m.name || '')}" placeholder="Ví dụ: Nguyễn Minh An" class="ps-member-input w-full rounded border border-slate-200 px-2 py-1 text-xs focus:border-brand-600 focus:outline-none">
+          </td>
+          <td class="p-1 border border-slate-200">
+            <input type="text" data-midx="${idx}" data-mfield="className" value="${escapeHtml(m.className || '')}" placeholder="7A1" class="ps-member-input w-full rounded border border-slate-200 px-2 py-1 text-xs focus:border-brand-600 focus:outline-none">
+          </td>
+          <td class="p-1 border border-slate-200">
+            <input type="text" data-midx="${idx}" data-mfield="school" value="${escapeHtml(m.school || '')}" placeholder="Trường THCS Trưng Vương" class="ps-member-input w-full rounded border border-slate-200 px-2 py-1 text-xs focus:border-brand-600 focus:outline-none">
+          </td>
+          <td class="p-1 border border-slate-200 text-center">
+            <button type="button" data-delidx="${idx}" class="ps-member-del rounded px-1.5 py-0.5 text-xs font-bold text-rose-600 hover:bg-rose-50" title="Xóa dòng">×</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.ps-member-input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.midx, 10);
+          const field = e.target.dataset.mfield;
+          if (psMembers[idx]) {
+            psMembers[idx][field] = e.target.value;
+            renderPrintSheetTab(false, false);
+          }
+        });
+      });
+      tbody.querySelectorAll('.ps-member-del').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.delidx, 10);
+          psMembers.splice(idx, 1);
+          renderPsMembersEditor();
+          renderPrintSheetTab(false, false);
+        });
+      });
+    }
+
+    function getPrintSheetOptions() {
+      const valOrNull = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : null;
+      };
+      return {
+        showSubtitle: document.getElementById('psShowSubtitle')?.checked !== false,
+        showMembers: document.getElementById('psShowMembers')?.checked !== false,
+        showDesc: document.getElementById('psShowDesc').checked,
+        showPhotos: document.getElementById('psShowPhotos').checked,
+        photoSizeMode: document.getElementById('psPhotoSizeMode')?.value || 'medium',
+        showMentor: document.getElementById('psShowMentor')?.checked !== false,
+        showSignatures: document.getElementById('psShowSignatures')?.checked !== false,
+        dateMode: document.getElementById('psDateMode').value,
+        customDate: valOrNull('psCustomDate') || '',
+        school: (valOrNull('psCustomSchool') ?? '').trim(),
+        title: (valOrNull('psCustomTitle') ?? '').trim(),
+        subtitle: (valOrNull('psCustomSubtitle') ?? '').trim(),
+        code: (valOrNull('psCustomCode') ?? '').trim(),
+        projectName: (valOrNull('psCustomProjectName') ?? '').trim(),
+                groupLabel: (valOrNull('psCustomGroup') ?? '').trim(),
+        teamName: (valOrNull('psCustomTeamName') ?? '').trim(),
+        members: psMembers,
+        category: (valOrNull('psCustomCategory') ?? '').trim(),
+        mentorName: (valOrNull('psCustomMentor') ?? '').trim(),
+        location: (valOrNull('psCustomLocation') ?? '').trim(),
+        grade: (valOrNull('psCustomGrade') ?? '').trim(),
+        signerCount: parseInt(valOrNull('psSignerCount') || '2', 10),
+        signerHeight: parseInt(valOrNull('psSignerHeight') || '48', 10),
+        signer1Role: (valOrNull('psCustomSigner1Role') ?? '').trim(),
+        signer1Name: (valOrNull('psCustomSigner1Name') ?? '').trim(),
+        signer1Note: (valOrNull('psCustomSigner1Note') ?? '').trim(),
+        signer2Role: (valOrNull('psCustomSigner2Role') ?? '').trim(),
+        signer2Name: (valOrNull('psCustomSigner2Name') ?? '').trim(),
+        signer2Note: (valOrNull('psCustomSigner2Note') ?? '').trim(),
+        signer3Role: (valOrNull('psCustomSigner3Role') ?? '').trim(),
+        signer3Name: (valOrNull('psCustomSigner3Name') ?? '').trim(),
+        signer3Note: (valOrNull('psCustomSigner3Note') ?? '').trim(),
+        comment: valOrNull('psCustomComment') ?? '',
+        hasCustomEdits: true
+      };
+    }
+
+    function syncPrintSheetCustomFields(p) {
+      if (!p) return;
+      const fw = FRAMEWORKS[p.frameworkId] || FRAMEWORKS.isef;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('psCustomSchool', p.schoolName || 'Trường THCS Trưng Vương');
+      setVal('psCustomTitle', 'PHIẾU ĐÁNH GIÁ DỰ ÁN STEM (CHUẨN QUỐC TẾ)');
+      const subText = `Chuẩn áp dụng: ${fw.name}`;
+      setVal('psCustomSubtitle', subText);
+      const subPresetEl = document.getElementById('psSubtitlePreset');
+      if (subPresetEl) {
+        const hasMatch = Array.from(subPresetEl.options).some(o => o.value === subText);
+        subPresetEl.value = hasMatch ? subText : '__custom__';
+      }
+      setVal('psCustomCode', `Nhom${padGroup(p.groupCode)}_${slugifyAscii(p.topicCode || p.projectName)}`);
+      setVal('psCustomProjectName', p.projectName || '');
+            setVal('psCustomGroup', `Nhóm ${padGroup(p.groupCode)}`);
+      setVal('psCustomTeamName', '');
+      if (!psMembers.length || psMembers.every(m => !m.name)) {
+        psMembers = [{ name: '', className: p.className || '', school: p.schoolName || 'Trường THCS Trưng Vương' }];
+      }
+      renderPsMembersEditor();
+      setVal('psCustomCategory', p.category || '');
+      const catPresetEl = document.getElementById('psCategoryPreset');
+      if (catPresetEl) {
+        const hasCatMatch = Array.from(catPresetEl.options).some(o => o.value === (p.category || ''));
+        catPresetEl.value = hasCatMatch ? p.category : '__custom__';
+      }
+      setVal('psCustomMentor', p.mentorName || '');
+      setVal('psCustomLocation', 'Hà Nội');
+      setVal('psCustomGrade', p.grade || getGrade(p.total || 0).label);
+      setVal('psCustomSigner1Role', 'Xác nhận của Trưởng ban Giám khảo');
+      setVal('psCustomSigner1Name', '');
+      setVal('psCustomSigner1Note', '(Ký và ghi rõ họ tên)');
+      setVal('psCustomSigner2Role', 'Giám khảo chấm điểm');
+      setVal('psCustomSigner2Name', p.judgeName || '');
+      setVal('psCustomSigner2Note', '(Ký và ghi rõ họ tên)');
+      setVal('psCustomSigner3Role', 'Thư ký Hội đồng');
+      setVal('psCustomSigner3Name', '');
+      setVal('psCustomSigner3Note', '(Ký và ghi rõ họ tên)');
+      setVal('psCustomComment', p.overallComment || '');
+      setVal('psCustomDate', p.scoreDate || new Date().toISOString().slice(0, 10));
+      setVal('psPhotoSizeMode', p.photoSizeMode || document.getElementById('photoSizeMode')?.value || 'medium');
+    }
+
+    function buildScoreSheetHtml(p, opts = {}) {
+      const fw = FRAMEWORKS[p.frameworkId] || FRAMEWORKS.isef;
+      const useCustom = Boolean(opts.hasCustomEdits);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const signDateIso = opts.dateMode === 'print'
+        ? todayIso
+        : (opts.dateMode === 'custom' && opts.customDate ? opts.customDate : (p.scoreDate || todayIso));
+      const locPrefix = opts.location ? `${escapeHtml(opts.location)}, ` : '';
+
+      const schoolTxt = useCustom ? opts.school : (p.schoolName || 'Đơn vị tổ chức');
+      const titleTxt = useCustom ? (opts.title || 'PHIẾU ĐÁNH GIÁ DỰ ÁN STEM') : 'PHIẾU ĐÁNH GIÁ DỰ ÁN STEM (CHUẨN QUỐC TẾ)';
+      const subtitleTxt = useCustom ? opts.subtitle : `Chuẩn áp dụng: ${fw.name}`;
+      const codeTxt = useCustom ? opts.code : `Nhom${padGroup(p.groupCode)}_${slugifyAscii(p.topicCode || p.projectName)}`;
+      const projectTxt = useCustom ? opts.projectName : (p.projectName || '');
+      const classTxt = useCustom ? (opts.className || '—') : (p.className || '—');
+      const baseGroupTxt = useCustom ? opts.groupLabel : `Nhóm ${padGroup(p.groupCode)}`;
+      const teamNameTxt = useCustom ? (opts.teamName || '') : '';
+      const groupTxt = (baseGroupTxt && teamNameTxt) ? `${baseGroupTxt} — ${teamNameTxt}` : (teamNameTxt || baseGroupTxt || '—');
+      const categoryTxt = useCustom ? (opts.category || '—') : (p.category || '—');
+      const mentorTxt = useCustom ? (opts.mentorName || '—') : (p.mentorName || '—');
+      const gradeTxt = useCustom ? opts.grade : (p.grade || getGrade(p.total || 0).label);
+      const commentTxt = useCustom ? (opts.comment || 'Không có nhận xét bổ sung.') : (p.overallComment || 'Không có nhận xét bổ sung.');
+
+      const rowsHtml = fw.criteria.map((c, i) => `
+        <tr>
+          <td style="text-align:center;font-weight:600;border:1px solid #cbd5e1;padding:6px 8px;">${i + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;">
+            <strong>[${c.code}] ${c.name}</strong>
+            ${opts.showDesc !== false ? `<br><span style="color:#475569;font-size:11px;">${c.desc}</span>` : ''}
+          </td>
+          <td style="text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">${c.max}</td>
+          <td style="text-align:center;font-weight:700;color:#9a3412;border:1px solid #cbd5e1;padding:6px 8px;">${(parseFloat(p.scores && p.scores[c.id]) || 0).toFixed(1)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px 8px;color:#334155;">${escapeHtml((p.notes && p.notes[c.id]) || '')}</td>
+        </tr>
+      `).join('');
+
+      const photoCfg = getPhotoLayoutConfig(opts.photoSizeMode || p.photoSizeMode || 'medium');
+      const photosHtml = (opts.showPhotos !== false && p.photos && p.photos.length > 0) ? `
+        <div class="avoid-break" style="margin-bottom:16px;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#334155;margin-bottom:6px;">Phụ lục ảnh minh chứng sản phẩm</p>
+          <div style="display:grid;grid-template-columns:${photoCfg.printGrid};gap:8px;">
+            ${p.photos.map(ph => `
+              <div style="border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#f8fafc;">
+                <img src="${ph.dataUrl}" alt="${escapeHtml(ph.name)}" style="${photoCfg.printImgStyle}">
+                <p style="font-size:9px;text-align:center;padding:3px;color:#475569;margin:0;">${escapeHtml(ph.name)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const sigCount = opts.signerCount !== undefined ? opts.signerCount : 2;
+      const sigGap = Math.max(24, parseInt(opts.signerHeight || 48, 10));
+      let sigHtml = '';
+      if (opts.showSignatures !== false && sigCount > 0) {
+        const s1 = { role: useCustom ? opts.signer1Role : 'Xác nhận của Trưởng ban Giám khảo', name: useCustom ? opts.signer1Name : '', note: useCustom ? opts.signer1Note : '(Ký và ghi rõ họ tên)' };
+        const s2 = { role: useCustom ? opts.signer2Role : 'Giám khảo chấm điểm', name: useCustom ? opts.signer2Name : (p.judgeName || ''), note: useCustom ? opts.signer2Note : '(Ký và ghi rõ họ tên)' };
+        const s3 = { role: useCustom ? opts.signer3Role : 'Thư ký Hội đồng', name: useCustom ? opts.signer3Name : '', note: useCustom ? opts.signer3Note : '(Ký và ghi rõ họ tên)' };
+
+        const renderCol = (s, withDate) => `
+          <div style="text-align:center;">
+            ${withDate ? `<p style="font-style:italic;color:#475569;margin:0 0 2px;font-size:11.5px;">${locPrefix}${formatDateVN(signDateIso)}</p>` : `<p style="margin:0 0 2px;font-size:11.5px;color:transparent;">.</p>`}
+            <p style="font-weight:700;margin:0;">${escapeHtml(s.role)}</p>
+            ${s.note ? `<p style="font-style:italic;color:#64748b;margin:2px 0 0;font-size:11px;">${escapeHtml(s.note)}</p>` : ''}
+            <div style="height:${sigGap}px;"></div>
+            ${s.name ? `<p style="font-weight:700;margin:0;">${escapeHtml(s.name)}</p>` : ''}
+          </div>`;
+
+        if (sigCount === 1) {
+          sigHtml = `<div class="avoid-break" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:12px;margin-top:20px;"><div></div>${renderCol(s2, true)}</div>`;
+        } else if (sigCount === 2) {
+          sigHtml = `<div class="avoid-break" style="display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:12px;margin-top:20px;">${renderCol(s1, false)}${renderCol(s2, true)}</div>`;
+        } else {
+          sigHtml = `<div class="avoid-break" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:11.5px;margin-top:20px;">${renderCol(s1, false)}${renderCol(s3, false)}${renderCol(s2, true)}</div>`;
+        }
+      }
+
+      const activeMembers = (opts.showMembers !== false && Array.isArray(opts.members))
+        ? opts.members.filter(m => (m.name || m.className || m.school))
+        : [];
+      const membersTableHtml = activeMembers.length > 0 ? `
+        <div class="avoid-break" style="margin-bottom:12px;">
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#334155;margin:0 0 5px;">Danh sách thành viên nhóm${teamNameTxt ? ` — ${escapeHtml(teamNameTxt)}` : ''}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:42px;text-align:center;border:1px solid #cbd5e1;padding:5px 6px;">STT</th>
+                <th style="text-align:left;border:1px solid #cbd5e1;padding:5px 8px;">Họ và tên</th>
+                <th style="width:105px;text-align:left;border:1px solid #cbd5e1;padding:5px 8px;">Lớp</th>
+                <th style="width:190px;text-align:left;border:1px solid #cbd5e1;padding:5px 8px;">Trường</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${activeMembers.map((m, i) => `
+                <tr>
+                  <td style="text-align:center;border:1px solid #cbd5e1;padding:4.5px 6px;">${i + 1}</td>
+                  <td style="border:1px solid #cbd5e1;padding:4.5px 8px;font-weight:600;">${escapeHtml(m.name || '')}</td>
+                  <td style="border:1px solid #cbd5e1;padding:4.5px 8px;">${escapeHtml(m.className || '')}</td>
+                  <td style="border:1px solid #cbd5e1;padding:4.5px 8px;">${escapeHtml(m.school || '')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '';
+
+      return `
+        <div style="font-family:'Be Vietnam Pro',Inter,Arial,sans-serif;color:#0f172a;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;gap:12px;">
+            <div>
+              ${schoolTxt ? `<p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#475569;margin:0;">${escapeHtml(schoolTxt)}</p>` : ''}
+              <h2 style="font-size:18px;font-weight:800;margin:2px 0;color:#0f172a;">${escapeHtml(titleTxt)}</h2>
+              ${(opts.showSubtitle !== false && subtitleTxt) ? `<p style="font-size:12px;font-weight:600;color:#9a3412;margin:0;">${escapeHtml(subtitleTxt)}</p>` : ''}
+            </div>
+            <div style="text-align:right;font-size:12px;white-space:nowrap;">
+              ${codeTxt ? `<p style="margin:0;"><strong>Mã phiếu:</strong> ${escapeHtml(codeTxt)}</p>` : ''}
+              <p style="margin:2px 0;"><strong>Tổng điểm:</strong> <span style="font-size:18px;font-weight:800;color:#9a3412;">${(p.total || 0).toFixed(1)}</span> / 100</p>
+              <p style="margin:0;"><strong>Xếp loại:</strong> ${escapeHtml(gradeTxt)}</p>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;font-size:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:10px;margin-bottom:14px;">
+            <p style="margin:0;"><strong>Tên dự án:</strong> ${escapeHtml(projectTxt)}</p>
+            <p style="margin:0;"><strong>Nhóm thực hiện:</strong> ${escapeHtml(groupTxt)}</p>
+            <p style="margin:0;"><strong>Lĩnh vực:</strong> ${escapeHtml(categoryTxt)}</p>
+            ${opts.showMentor !== false ? `<p style="margin:0;"><strong>Người hướng dẫn / Mentor:</strong> ${escapeHtml(mentorTxt)}</p>` : ''}
+          </div>
+
+          ${membersTableHtml}
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:14px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="width:36px;text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">STT</th>
+                <th style="text-align:left;border:1px solid #cbd5e1;padding:6px 8px;">Tiêu chí &amp; mô tả chuẩn quốc tế</th>
+                <th style="width:54px;text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">Tối đa</th>
+                <th style="width:54px;text-align:center;border:1px solid #cbd5e1;padding:6px 8px;">Điểm</th>
+                <th style="width:165px;text-align:left;border:1px solid #cbd5e1;padding:6px 8px;">Ghi chú minh chứng</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+            <tfoot>
+              <tr style="background:#f8fafc;font-weight:700;">
+                <td colspan="2" style="text-align:right;border:1px solid #cbd5e1;padding:7px 8px;">Tổng cộng điểm toàn dự án</td>
+                <td style="text-align:center;border:1px solid #cbd5e1;padding:7px 8px;">100</td>
+                <td style="text-align:center;color:#9a3412;border:1px solid #cbd5e1;padding:7px 8px;">${(p.total || 0).toFixed(1)}</td>
+                <td style="border:1px solid #cbd5e1;padding:7px 8px;">${escapeHtml(gradeTxt)}</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="avoid-break" style="margin-bottom:14px;">
+            <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#334155;margin-bottom:4px;">Nhận xét chung &amp; khuyến nghị cải tiến</p>
+            <div style="font-size:12px;border:1px solid #cbd5e1;border-radius:6px;padding:10px;min-height:48px;line-height:1.5;white-space:pre-line;">${escapeHtml(commentTxt)}</div>
+          </div>
+
+          ${photosHtml}
+          ${sigHtml}
+        </div>
+      `;
+    }
+
+    let lastPreviewHtml = '';
+    let lastPreviewTitle = 'Phieu_Cham_STEM';
+    let lastPreviewLandscape = false;
+    let lastPreviewBatch = false;
+
+    function buildStandalonePrintDoc(innerHtml, title, landscape, isBatch = false) {
+      const pageSize = landscape ? 'A4 landscape; margin: 0;' : 'A4 portrait; margin: 12mm 10mm;';
+      const sheetCss = isBatch
+        ? `background: transparent; margin: 16px auto; max-width: 297mm;`
+        : `background: #fff; margin: 16px auto; box-shadow: 0 12px 32px rgba(0,0,0,0.18); ${landscape ? 'width: 297mm; height: 210mm;' : 'max-width: 210mm; padding: 14mm 12mm;'}`;
+      return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(title)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&display=swap&subset=vietnamese" rel="stylesheet">
+  <style>
+    @page { size: ${pageSize} }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Be Vietnam Pro', 'Inter', Arial, sans-serif; color: #0f172a; background: #e2e8f0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 0; z-index: 99; background: #0f172a; color: #fff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .toolbar button { background: #ea580c; color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .sheet { ${sheetCss} }
+    .batch-page { width: 297mm; height: 210mm; margin: 0 auto 20px; background: #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.18); overflow: hidden; page-break-after: always; break-after: page; }
+    .batch-page:last-child { page-break-after: auto; break-after: auto; margin-bottom: 0; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .sheet { margin: 0; box-shadow: none; max-width: 100%; ${landscape ? 'width: 297mm;' : 'padding: 0;'} }
+      .batch-page { margin: 0; box-shadow: none; width: 297mm; height: 210mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Xem trước bản in: <strong>${escapeHtml(title)}</strong></span>
+    <button onclick="window.print()">In ngay / Lưu PDF</button>
+  </div>
+  <div class="sheet">${innerHtml}</div>
+</body>
+</html>`;
+    }
+
+    function openPrintPopup(innerHtml, title, landscape, isBatch = false) {
+      const fullDoc = buildStandalonePrintDoc(innerHtml, title, landscape, isBatch);
+      const win = window.open('', '_blank', 'width=1024,height=768');
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(fullDoc);
+        win.document.close();
+        win.focus();
+        setTimeout(() => { try { win.print(); } catch (e) {} }, 550);
+        showToast('Đã mở tab in mới. Bấm "In ngay / Lưu PDF" nếu hộp thoại không tự bật.');
+        return true;
+      }
+      try {
+        let iframe = document.getElementById('hiddenPrintIframe');
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.id = 'hiddenPrintIframe';
+          iframe.style.position = 'fixed';
+          iframe.style.right = '0';
+          iframe.style.bottom = '0';
+          iframe.style.width = '0';
+          iframe.style.height = '0';
+          iframe.style.border = '0';
+          document.body.appendChild(iframe);
+        }
+        iframe.contentDocument.open();
+        iframe.contentDocument.write(fullDoc);
+        iframe.contentDocument.close();
+        setTimeout(() => {
+          try { iframe.contentWindow.focus(); iframe.contentWindow.print(); } catch (e) {
+            downloadBlob(fullDoc, 'text/html;charset=utf-8', `${slugifyAscii(title)}.html`);
+            showToast('Trình duyệt chặn hộp thoại in — đã tải tệp HTML để bạn mở in trực tiếp (Ctrl+P).');
+          }
+        }, 500);
+        return true;
+      } catch (e) {
+        downloadBlob(fullDoc, 'text/html;charset=utf-8', `${slugifyAscii(title)}.html`);
+        showToast('Đã tải bản in HTML — mở tệp rồi nhấn Ctrl+P để in hoặc lưu PDF.');
+        return false;
+      }
+    }
+
+    function openPrintPreviewModal(innerHtml, title, landscape, isBatch = false) {
+      lastPreviewHtml = innerHtml;
+      lastPreviewTitle = title;
+      lastPreviewLandscape = landscape;
+      lastPreviewBatch = isBatch;
+      document.getElementById('ppmTitle').textContent = title;
+      const paper = document.getElementById('ppmPaper');
+      paper.style.maxWidth = landscape ? '297mm' : '210mm';
+      paper.style.padding = (landscape || isBatch) ? '0' : '28px';
+      paper.style.background = isBatch ? 'transparent' : '#ffffff';
+      paper.style.boxShadow = isBatch ? 'none' : '';
+      paper.innerHTML = innerHtml;
+      const modal = document.getElementById('printPreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrintPreviewModal() {
+      const modal = document.getElementById('printPreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let lastPsProjectKey = '';
+    function updatePrintSheetSignerBoxes() {
+      const cnt = parseInt(document.getElementById('psSignerCount')?.value || '2', 10);
+      const grid = document.getElementById('psSignersGrid');
+      const b1 = document.getElementById('psSigner1Box');
+      const b2 = document.getElementById('psSigner2Box');
+      const b3 = document.getElementById('psSigner3Box');
+      if (!grid || !b1 || !b2 || !b3) return;
+      grid.classList.toggle('hidden', cnt === 0);
+      b1.classList.toggle('hidden', cnt < 2);
+      b2.classList.toggle('hidden', cnt < 1);
+      b3.classList.toggle('hidden', cnt < 3);
+    }
+
+    function renderPrintSheetTab(forceSync = false, refreshSelect = false) {
+      if (refreshSelect) populateProjectSelectors();
+      const selEl = document.getElementById('psProjectSelect');
+      if (!selEl.options.length) populateProjectSelectors();
+      const selVal = selEl.value;
+      const p = getProjectBySelectValue(selVal);
+      if (forceSync || selVal !== lastPsProjectKey) {
+        lastPsProjectKey = selVal;
+        syncPrintSheetCustomFields(p);
+      }
+      const dateMode = document.getElementById('psDateMode').value;
+      const customDateEl = document.getElementById('psCustomDate');
+      if (customDateEl) customDateEl.classList.toggle('hidden', dateMode !== 'custom');
+
+      updatePrintSheetSignerBoxes();
+      const opts = getPrintSheetOptions();
+      document.getElementById('psPreviewContainer').innerHTML = buildScoreSheetHtml(p, opts);
+    }
+
+    function getSheetTabPayload() {
+      const selVal = document.getElementById('psProjectSelect').value;
+      const p = getProjectBySelectValue(selVal);
+      const opts = getPrintSheetOptions();
+      const title = `${p.scoreDate || new Date().toISOString().slice(0,10)}_STEM_TV_${opts.code || ('Nhom' + padGroup(p.groupCode) + '_' + slugifyAscii(p.topicCode || p.projectName))}`;
+      return { html: buildScoreSheetHtml(p, opts), title, opts, p };
+    }
+
+    function printFromSheetTab() {
+      const { html, title } = getSheetTabPayload();
+      openPrintPopup(html, title, false, false);
+    }
+
+    function previewFromSheetTab() {
+      const { html, title } = getSheetTabPayload();
+      openPrintPreviewModal(html, title, false, false);
+    }
+
+    function exportWordFromSheetTab() {
+      const { html, p } = getSheetTabPayload();
+      const docHtml = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"></head><body>${html}</body></html>`;
+      const fname = `${p.scoreDate || new Date().toISOString().slice(0,10)}_STEM_TV_Nhom${padGroup(p.groupCode)}_${slugifyAscii(p.topicCode || p.projectName)}_${(p.frameworkId || 'ISEF').toUpperCase()}.doc`;
+      downloadBlob('\ufeff' + docHtml, 'application/msword;charset=utf-8', fname);
+      showToast(`Đã xuất file ${fname}`);
+    }
+
+    // ================= CERTIFICATE / GIẤY KHEN TEMPLATES & REFERENCES =================
+    // ================= SEAL / EMBLEM VECTOR PRESETS =================
+    const SEAL_PRESETS = {
+      stem_laurel: {
+        name: 'STEM Excellence',
+        svg: (bg, border, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="${bg}" stroke="${border}" stroke-width="5"/><circle cx="60" cy="60" r="47" fill="none" stroke="${border}" stroke-width="1.5" stroke-dasharray="3 3"/><text x="60" y="34" text-anchor="middle" fill="${text}" font-size="16" font-family="serif">★</text><text x="60" y="57" text-anchor="middle" fill="${text}" font-size="16" font-weight="800" font-family="sans-serif" letter-spacing="1.2">STEM</text><text x="60" y="72" text-anchor="middle" fill="${text}" font-size="8.2" font-weight="700" font-family="sans-serif" letter-spacing="1">EXCELLENCE</text><path d="M27 80 Q60 99 93 80" fill="none" stroke="${border}" stroke-width="2.2"/><text x="60" y="96" text-anchor="middle" fill="${text}" font-size="6.5" font-weight="700" font-family="monospace">VERIFIED</text></svg>`
+      },
+      gold_laurel: {
+        name: 'Nguyệt quế',
+        svg: (bg, border, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="${border}" opacity="0.16"/><circle cx="60" cy="60" r="43" fill="${bg}" stroke="${border}" stroke-width="4"/><path d="M20 74 C12 52 22 26 42 18" fill="none" stroke="${border}" stroke-width="4.5" stroke-linecap="round"/><path d="M100 74 C108 52 98 26 78 18" fill="none" stroke="${border}" stroke-width="4.5" stroke-linecap="round"/><polygon points="60,26 65,40 80,40 68,49 72,63 60,54 48,63 52,49 40,40 55,40" fill="${text}"/><text x="60" y="83" text-anchor="middle" fill="${text}" font-size="10.5" font-weight="800" font-family="serif" letter-spacing="1.2">HONOURS</text></svg>`
+      },
+      royal_shield: {
+        name: 'Khiên Hoàng gia',
+        svg: (bg, border, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M60 8 L104 22 L100 66 C98 88 80 103 60 112 C40 103 22 88 20 66 L16 22 Z" fill="${bg}" stroke="${border}" stroke-width="5"/><path d="M60 17 L95 28 L92 64 C90 82 75 95 60 102 C45 95 30 82 28 64 L25 28 Z" fill="none" stroke="${border}" stroke-width="1.5"/><text x="60" y="45" text-anchor="middle" fill="${text}" font-size="18" font-family="serif">★</text><text x="60" y="68" text-anchor="middle" fill="${text}" font-size="16" font-weight="800" font-family="serif" letter-spacing="1">STEM</text><text x="60" y="84" text-anchor="middle" fill="${text}" font-size="8" font-weight="700" font-family="sans-serif" letter-spacing="1.4">AWARD</text></svg>`
+      },
+      ribbon_medal: {
+        name: 'Huân chương',
+        svg: (bg, border, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><polygon points="34,68 24,114 48,100 58,114 54,68" fill="${bg}" opacity="0.9"/><polygon points="86,68 96,114 72,100 62,114 66,68" fill="${bg}" opacity="0.9"/><circle cx="60" cy="48" r="36" fill="${border}"/><circle cx="60" cy="48" r="29" fill="${bg}" stroke="${text}" stroke-width="2"/><text x="60" y="43" text-anchor="middle" fill="${text}" font-size="14" font-family="serif">★</text><text x="60" y="60" text-anchor="middle" fill="${text}" font-size="12" font-weight="800" font-family="sans-serif" letter-spacing="0.8">PRIZE</text></svg>`
+      },
+      mit_atom: {
+        name: 'Nguyên tử',
+        svg: (bg, border, text) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="100" rx="22" fill="${bg}" stroke="${border}" stroke-width="5"/><ellipse cx="60" cy="60" rx="34" ry="13" fill="none" stroke="${text}" stroke-width="2.6"/><ellipse cx="60" cy="60" rx="34" ry="13" fill="none" stroke="${text}" stroke-width="2.6" transform="rotate(60 60 60)"/><ellipse cx="60" cy="60" rx="34" ry="13" fill="none" stroke="${text}" stroke-width="2.6" transform="rotate(120 60 60)"/><circle cx="60" cy="60" r="7" fill="${border}"/></svg>`
+      }
+    };
+
+    let customSealDataUrl = '';
+
+    function getSealDataUrl(d, bg, border, text) {
+      if (d.sealMode === 'none') return '';
+      if (d.sealMode === 'upload') return d.customSealUrl || '';
+      const preset = SEAL_PRESETS[d.sealPreset] || SEAL_PRESETS.stem_laurel;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(preset.svg(bg, border, text));
+    }
+
+    function renderSealThumbs() {
+      const box = document.getElementById('certSealThumbs');
+      if (!box) return;
+      const cur = document.getElementById('certSealPreset')?.value || 'stem_laurel';
+      box.innerHTML = Object.entries(SEAL_PRESETS).map(([k, v]) => {
+        const uri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(v.svg('#991b1b', '#d97706', '#fef3c7'));
+        return `<button type="button" data-seal="${k}" title="${v.name}" class="seal-thumb p-1 rounded-lg border transition bg-white ${k === cur ? 'border-brand-600 ring-2 ring-brand-200' : 'border-slate-200 hover:border-slate-400'}">
+          <img src="${uri}" alt="${v.name}" class="w-full aspect-square object-contain">
+        </button>`;
+      }).join('');
+      box.querySelectorAll('.seal-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('certSealPreset').value = btn.dataset.seal;
+          renderSealThumbs();
+          renderCertificatePreview();
+        });
+      });
+    }
+
+    function buildSealImgHtml(d, bg, border, text, sizePx = 64) {
+      const showCode = d.showCode !== false;
+      const codeHtml = showCode ? `<p style="font-size:7.5px;font-family:monospace;color:#64748b;margin:2px 0 0;">${escapeHtml(d.code)}</p>` : '';
+      const url = getSealDataUrl(d, bg, border, text);
+      if (!url) return showCode ? `<div style="text-align:center;">${codeHtml}</div>` : '<div></div>';
+      const shapeCss = d.sealShape === 'round'
+        ? 'border-radius:999px;object-fit:cover;'
+        : (d.sealShape === 'rounded' ? 'border-radius:10px;object-fit:cover;' : 'object-fit:contain;');
+      return `<div style="text-align:center;"><img src="${url}" alt="Emblem" style="width:${sizePx}px;height:${sizePx}px;display:block;margin:0 auto;${shapeCss}">${codeHtml}</div>`;
+    }
+
+    const CERT_TEMPLATES = [
+      {
+        id: 'vn',
+        short: 'Giấy khen VN',
+        name: 'Giấy khen Truyền thống Việt Nam',
+        source: 'Thể thức văn bằng / khen thưởng giáo dục Việt Nam (Nghị định 30/2020/NĐ-CP)',
+        inspiration: 'Bố cục đối xứng chính giữa, Quốc hiệu – Tiêu ngữ, viền kép đỏ son – vàng kim, họa tiết góc cổ điển và con dấu đỏ tròn truyền thống.',
+        colors: ['#b91c1c', '#d97706', '#fffdf5'],
+        font: 'Georgia / Times New Roman',
+        isEn: false
+      },
+      {
+        id: 'harvard',
+        short: 'Harvard',
+        name: 'Harvard Crimson Classic',
+        source: 'Tham khảo phong cách văn bằng Harvard University (Hoa Kỳ)',
+        inspiration: 'Tông đỏ Crimson trầm (#A51C30) trên nền giấy ngà cổ điển (#FCFBF7), chữ serif trang trọng, đường kẻ ngang tinh gọn và dấu sáp dập nổi.',
+        colors: ['#a51c30', '#b4975a', '#fcfbf7'],
+        font: 'Georgia Serif',
+        isEn: true
+      },
+      {
+        id: 'oxford',
+        short: 'Oxford',
+        name: 'Oxford Royal Crest',
+        source: 'Tham khảo phong cách chứng chỉ học thuật University of Oxford (Anh)',
+        inspiration: 'Sắc xanh Oxford Blue (#002147) phối viền vàng đồng (#C5A059), huy hiệu khiên hình học cách điệu ở đỉnh và kiểu chữ nghiêng thanh lịch.',
+        colors: ['#002147', '#c5a059', '#fdfbf5'],
+        font: 'Georgia / Serif cổ điển',
+        isEn: true
+      },
+      {
+        id: 'mit',
+        short: 'MIT',
+        name: 'MIT Modernist Engineering',
+        source: 'Tham khảo phong cách chứng nhận kỹ thuật Massachusetts Institute of Technology (Hoa Kỳ)',
+        inspiration: 'Ngôn ngữ thiết kế Swiss tối giản, mảng màu kiến trúc đỏ Cardinal (#750014) – xám than (#1E293B), căn lề trái hiện đại và phông sans-serif sắc nét.',
+        colors: ['#750014', '#1e293b', '#ffffff'],
+        font: 'Inter Sans-Serif',
+        isEn: true
+      },
+      {
+        id: 'stanford',
+        short: 'Stanford',
+        name: 'Stanford Cardinal Editorial',
+        source: 'Tham khảo chứng chỉ chương trình điều hành Stanford University (Hoa Kỳ)',
+        inspiration: 'Hai dải đỏ Cardinal (#8C1515) trên – dưới, vùng tiêu đề màu đá sáng (#F4F4F4), phối chữ serif quyền uy với sans-serif gọn gàng.',
+        colors: ['#8c1515', '#d9a441', '#f4f4f4'],
+        font: 'Georgia + Inter',
+        isEn: true
+      },
+      {
+        id: 'cambridge',
+        short: 'Cambridge',
+        name: 'Cambridge Heritage Teal',
+        source: 'Tham khảo giấy khen danh dự University of Cambridge (Anh)',
+        inspiration: 'Sắc xanh ngọc học thuật (#0F3D3E) kết hợp viền vàng sâm-panh (#C8A951), góc kim cương đối xứng trên nền giấy kem ấm (#FEFCF7).',
+        colors: ['#0f3d3e', '#c8a951', '#fefcf7'],
+        font: 'Georgia Serif',
+        isEn: true
+      }
+    ];
+
+    function renderCertTemplateMeta() {
+      const cur = document.getElementById('certTemplate')?.value || 'vn';
+      const pills = document.getElementById('certTemplatePills');
+      if (pills) {
+        pills.innerHTML = CERT_TEMPLATES.map(t => {
+          const active = t.id === cur;
+          return `<button type="button" data-tpl="${t.id}" class="cert-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold border transition ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+            <span class="inline-block w-2.5 h-2.5 rounded-full border border-white/60" style="background:${t.colors[0]};"></span>
+            ${t.short}
+          </button>`;
+        }).join('');
+        pills.querySelectorAll('.cert-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('certTemplate').value = btn.dataset.tpl;
+            handleCertTemplateChange();
+          });
+        });
+      }
+
+      const refList = document.getElementById('certRefList');
+      if (refList) {
+        refList.innerHTML = CERT_TEMPLATES.map(t => `
+          <div class="rounded-xl border ${t.id === cur ? 'border-brand-400 bg-brand-50/40' : 'border-slate-200 bg-slate-50/60'} p-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-slate-900">${t.name}</p>
+              <div class="flex items-center gap-1 shrink-0">
+                ${t.colors.map(c => `<span class="w-3.5 h-3.5 rounded-full border border-slate-300" style="background:${c};" title="${c}"></span>`).join('')}
+              </div>
+            </div>
+            <p class="text-[11px] font-semibold text-brand-800 mt-1">${t.source}</p>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${t.inspiration}</p>
+            <p class="text-[10px] text-slate-400 mt-1">Phông chữ: ${t.font}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function isEnglishTemplate(tpl) {
+      return tpl !== 'vn';
+    }
+
+    function suggestAwardTitle(total, tpl) {
+      if (isEnglishTemplate(tpl)) {
+        if (total >= 90) return 'FIRST PRIZE · EXCELLENCE AWARD';
+        if (total >= 80) return 'SECOND PRIZE · DISTINCTION AWARD';
+        if (total >= 70) return 'THIRD PRIZE · MERIT AWARD';
+        return 'CERTIFICATE OF ACHIEVEMENT';
+      }
+      if (total >= 90) return 'GIẢI NHẤT — XUẤT SẮC';
+      if (total >= 80) return 'GIẢI NHÌ — TIỀM NĂNG';
+      if (total >= 70) return 'GIẢI BA — SÁNG TẠO';
+      return 'GIẤY CHỨNG NHẬN THAM GIA';
+    }
+
+    function handleCertTemplateChange() {
+      const tpl = document.getElementById('certTemplate').value;
+      const p = getProjectBySelectValue(document.getElementById('certProjectSelect').value);
+      const awardEl = document.getElementById('certAwardTitle');
+      const curAward = awardEl.value.trim();
+      const autoDefaults = [
+        'GIẢI NHẤT — XUẤT SẮC', 'GIẢI NHÌ — TIỀM NĂNG', 'GIẢI BA — SÁNG TẠO', 'GIẤY CHỨNG NHẬN THAM GIA',
+        'FIRST PRIZE · EXCELLENCE AWARD', 'SECOND PRIZE · DISTINCTION AWARD', 'THIRD PRIZE · MERIT AWARD', 'CERTIFICATE OF ACHIEVEMENT', ''
+      ];
+      if (autoDefaults.includes(curAward)) {
+        awardEl.value = suggestAwardTitle(p.total || 0, tpl);
+      }
+      renderCertTemplateMeta();
+      renderCertificatePreview();
+    }
+
+    function fillCertificateFromProject(val) {
+      const p = getProjectBySelectValue(val);
+      const tpl = document.getElementById('certTemplate').value;
+      const fw = FRAMEWORKS[p.frameworkId] || FRAMEWORKS.isef;
+      document.getElementById('certAwardTitle').value = suggestAwardTitle(p.total || 0, tpl);
+      document.getElementById('certRecipient').value = `Nhóm ${padGroup(p.groupCode)}${p.className ? ' — ' + p.className : ''}`;
+      document.getElementById('certProjectTitle').value = p.projectName || 'Dự án STEM';
+      document.getElementById('certOrg').value = p.schoolName || 'Trường THCS Trưng Vương';
+      document.getElementById('certDate').value = p.scoreDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('certScoreLabel').value = `${(p.total || 0).toFixed(1)}/100 · ${p.grade || getGrade(p.total || 0).label} (${fw.shortName})`;
+      renderCertTemplateMeta();
+      renderCertificatePreview();
+    }
+
+    function buildCertDataFromProject(p, overrides = {}) {
+      const tpl = overrides.tpl || document.getElementById('certTemplate').value;
+      const fw = FRAMEWORKS[p.frameworkId] || FRAMEWORKS.isef;
+      const dateIso = overrides.dateIso || document.getElementById('certDate').value || p.scoreDate || new Date().toISOString().slice(0, 10);
+      const signerCount = parseInt(document.getElementById('certSignerCount')?.value || '2', 10);
+      return {
+        tpl,
+        award: overrides.award || suggestAwardTitle(p.total || 0, tpl),
+        recipient: overrides.recipient || `Nhóm ${padGroup(p.groupCode)}${p.className ? ' — ' + p.className : ''}`,
+        project: overrides.project || p.projectName || 'Dự án STEM',
+        org: overrides.org || document.getElementById('certOrg').value.trim() || p.schoolName || 'Trường THCS Trưng Vương',
+        event: overrides.event || document.getElementById('certEvent').value.trim() || 'CUỘC THI DỰ ÁN STEM',
+        dateIso,
+        scoreLabel: overrides.scoreLabel !== undefined ? overrides.scoreLabel : `${(p.total || 0).toFixed(1)}/100 · ${p.grade || getGrade(p.total || 0).label} (${fw.shortName})`,
+        signerCount,
+        s1Role: document.getElementById('certSigner1Role').value.trim(),
+        s1Name: document.getElementById('certSigner1Name').value.trim(),
+        s1Org: (document.getElementById('certSigner1Org')?.value || '').trim(),
+        s2Role: document.getElementById('certSigner2Role').value.trim(),
+        s2Name: document.getElementById('certSigner2Name').value.trim(),
+        s2Org: (document.getElementById('certSigner2Org')?.value || '').trim(),
+        s3Role: (document.getElementById('certSigner3Role')?.value || '').trim(),
+        s3Name: (document.getElementById('certSigner3Name')?.value || '').trim(),
+        s3Org: (document.getElementById('certSigner3Org')?.value || '').trim(),
+        sealMode: document.getElementById('certSealMode')?.value || 'preset',
+        sealPreset: document.getElementById('certSealPreset')?.value || 'stem_laurel',
+        sealShape: document.getElementById('certSealShape')?.value || 'contain',
+        customSealUrl: customSealDataUrl || '',
+        showCode: document.getElementById('certShowCode')?.checked !== false,
+        code: `CERT-${dateIso.slice(0,4)}-N${padGroup(p.groupCode)}-${slugifyAscii(p.topicCode || p.projectName).slice(0,8)}`
+      };
+    }
+
+    function getCertData() {
+      const selVal = document.getElementById('certProjectSelect').value;
+      const p = getProjectBySelectValue(selVal);
+      return buildCertDataFromProject(p, {
+        tpl: document.getElementById('certTemplate').value,
+        award: document.getElementById('certAwardTitle').value.trim() || 'GIẤY KHEN',
+        recipient: document.getElementById('certRecipient').value.trim() || 'Nhóm học sinh',
+        project: document.getElementById('certProjectTitle').value.trim() || 'Dự án STEM',
+        org: document.getElementById('certOrg').value.trim() || 'Trường THCS Trưng Vương',
+        event: document.getElementById('certEvent').value.trim() || 'CUỘC THI DỰ ÁN STEM',
+        dateIso: document.getElementById('certDate').value || new Date().toISOString().slice(0, 10),
+        scoreLabel: document.getElementById('certScoreLabel').value.trim()
+      });
+    }
+
+    function renderClassicSignersHtml(d, accentColor, dateStr, sealBg, sealBorder, sealText, alignMode = 'center') {
+      const cnt = d.signerCount || 2;
+      const sealBlock = buildSealImgHtml(d, sealBg, sealBorder, sealText, 64);
+
+      const signerCol = (role, org, name, withDate) => `
+        <div style="text-align:${alignMode};">
+          ${withDate ? `<p style="font-style:italic;color:#57534e;font-size:9.5px;margin:0 0 2px;">${dateStr}</p>` : ''}
+          <p style="font-weight:800;color:${accentColor};margin:0;text-transform:uppercase;font-size:9.5px;font-family:'Be Vietnam Pro',Inter,sans-serif;">${escapeHtml(role)}</p>
+          ${org ? `<p style="font-size:8.5px;color:#64748b;margin:1px 0 0;font-family:'Be Vietnam Pro',Inter,sans-serif;">${escapeHtml(org)}</p>` : ''}
+          <div style="height:${withDate ? 24 : 28}px;"></div>
+          <p style="font-weight:700;color:#0f172a;margin:0;font-size:12.5px;font-family:'Cormorant Garamond','Lora',serif;">${escapeHtml(name)}</p>
+        </div>`;
+
+      if (cnt === 1) {
+        return `
+          <div style="display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:16px;font-size:11px;margin-top:8px;">
+            <div style="display:flex;justify-content:flex-start;padding-left:10px;">${sealBlock}</div>
+            ${signerCol(d.s1Role, d.s1Org, d.s1Name, true)}
+          </div>`;
+      }
+      if (cnt === 3) {
+        return `
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:end;gap:12px;font-size:11px;margin-top:8px;">
+            ${signerCol(d.s1Role, d.s1Org, d.s1Name, false)}
+            ${signerCol(d.s2Role, d.s2Org, d.s2Name, false)}
+            ${signerCol(d.s3Role, d.s3Org, d.s3Name, true)}
+            <div style="padding-left:4px;">${sealBlock}</div>
+          </div>`;
+      }
+      return `
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:14px;font-size:11px;margin-top:8px;">
+          ${signerCol(d.s1Role, d.s1Org, d.s1Name, false)}
+          ${sealBlock}
+          ${signerCol(d.s2Role, d.s2Org, d.s2Name, true)}
+        </div>`;
+    }
+
+    function buildCertificateHtml(d) {
+      const dateStr = formatDateVN(d.dateIso);
+      const twoSigners = d.signerCount !== 1;
+
+      if (d.tpl === 'vn') {
+        return `
+          <div style="width:100%;height:100%;padding:18px;background:linear-gradient(135deg,#fffdf5 0%,#fff7ed 100%);box-sizing:border-box;font-family:'Cormorant Garamond','Lora','Times New Roman',serif;color:#1c1917;position:relative;">
+            <div style="width:100%;height:100%;border:7px double #b91c1c;padding:6px;box-sizing:border-box;position:relative;">
+              <div style="width:100%;height:100%;border:2px solid #d97706;padding:18px 36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
+                <div style="position:absolute;top:6px;left:6px;width:22px;height:22px;border-top:4px solid #b91c1c;border-left:4px solid #b91c1c;"></div>
+                <div style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-top:4px solid #b91c1c;border-right:4px solid #b91c1c;"></div>
+                <div style="position:absolute;bottom:6px;left:6px;width:22px;height:22px;border-bottom:4px solid #b91c1c;border-left:4px solid #b91c1c;"></div>
+                <div style="position:absolute;bottom:6px;right:6px;width:22px;height:22px;border-bottom:4px solid #b91c1c;border-right:4px solid #b91c1c;"></div>
+                <div>
+                  <p style="font-size:11px;font-weight:700;letter-spacing:0.06em;margin:0;color:#1c1917;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                  <p style="font-size:10px;font-style:italic;margin:2px 0 8px;color:#44403c;border-bottom:1px solid #d97706;display:inline-block;padding:0 18px 2px;">Độc lập – Tự do – Hạnh phúc</p>
+                  <p style="font-size:11px;font-weight:700;text-transform:uppercase;color:#7c2d12;margin:6px 0 2px;">${escapeHtml(d.org)}</p>
+                  <h2 style="font-size:40px;font-weight:800;font-family:'Playfair Display','Lora',serif;letter-spacing:0.12em;color:#b91c1c;margin:2px 0 0;line-height:1.05;">GIẤY KHEN</h2>
+                  <p style="font-size:10px;font-weight:700;letter-spacing:0.08em;color:#b45309;margin:4px 0 0;text-transform:uppercase;">${escapeHtml(d.event)}</p>
+                </div>
+                <div style="margin:6px 0;">
+                  <p style="font-size:11px;font-style:italic;color:#57534e;margin:0 0 4px;">Trân trọng khen thưởng</p>
+                  <p style="font-size:27px;font-weight:700;color:#1c1917;margin:0 0 6px;border-bottom:1.5px dotted #b91c1c;display:inline-block;padding:0 24px 4px;">${escapeHtml(d.recipient)}</p>
+                  <p style="font-size:14px;font-weight:800;color:#b91c1c;margin:8px 0 4px;text-transform:uppercase;">${escapeHtml(d.award)}</p>
+                  <p style="font-size:11px;color:#44403c;margin:2px 0;">Đã có thành tích xuất sắc trong thực hiện dự án STEM:</p>
+                  <p style="font-size:15px;font-weight:700;color:#0f172a;margin:4px auto;max-width:86%;line-height:1.3;">“${escapeHtml(d.project)}”</p>
+                  ${d.scoreLabel ? `<p style="display:inline-block;margin-top:6px;padding:2px 12px;border-radius:4px;background:#fef3c7;border:1px solid #d97706;font-size:10px;font-weight:700;color:#92400e;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+                </div>
+                ${renderClassicSignersHtml(d, '#991b1b', dateStr, '#991b1b', '#d97706', '#fef3c7')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (d.tpl === 'harvard') {
+        return `
+          <div style="width:100%;height:100%;padding:16px;background:#a51c30;box-sizing:border-box;font-family:'Cormorant Garamond','Lora','Times New Roman',serif;">
+            <div style="width:100%;height:100%;background:#fcfbf7;padding:8px;box-sizing:border-box;border:2px solid #b4975a;">
+              <div style="width:100%;height:100%;border:1px solid #a51c30;padding:22px 44px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+                <div>
+                  <p style="font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:#a51c30;margin:0;">${escapeHtml(d.org)}</p>
+                  <div style="width:180px;height:1px;background:#b4975a;margin:8px auto;"></div>
+                  <p style="font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:#57534e;margin:0;">${escapeHtml(d.event)}</p>
+                  <h2 style="font-size:36px;font-weight:700;font-family:'Playfair Display','Lora',serif;letter-spacing:0.08em;color:#1c1917;margin:12px 0 2px;">CERTIFICATE</h2>
+                  <p style="font-size:11px;font-style:italic;letter-spacing:0.14em;color:#a51c30;margin:0;">OF ACADEMIC DISTINCTION IN STEM</p>
+                </div>
+                <div>
+                  <p style="font-size:10.5px;font-style:italic;color:#57534e;margin:0 0 6px;">Be it known that upon recommendation of the Board of Judges</p>
+                  <p style="font-size:30px;font-weight:700;color:#1c1917;margin:0 0 8px;border-bottom:1.5px solid #b4975a;display:inline-block;padding:0 28px 4px;">${escapeHtml(d.recipient)}</p>
+                  <p style="font-size:13px;font-weight:700;letter-spacing:0.08em;color:#a51c30;margin:8px 0 4px;text-transform:uppercase;">${escapeHtml(d.award)}</p>
+                  <p style="font-size:11px;color:#44403c;margin:2px 0;">has satisfactorily demonstrated excellence in the STEM project:</p>
+                  <p style="font-size:15.5px;font-weight:700;color:#0f172a;margin:5px auto;max-width:84%;line-height:1.35;">“${escapeHtml(d.project)}”</p>
+                  ${d.scoreLabel ? `<p style="display:inline-block;margin-top:6px;padding:2px 14px;border:1px solid #b4975a;background:#f8f5ec;font-size:10px;font-weight:700;color:#78350f;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+                </div>
+                ${renderClassicSignersHtml(d, '#a51c30', dateStr, '#a51c30', '#b4975a', '#fdf8ee')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (d.tpl === 'oxford') {
+        return `
+          <div style="width:100%;height:100%;padding:16px;background:#fdfbf5;box-sizing:border-box;font-family:'Cormorant Garamond','Lora','Times New Roman',serif;color:#002147;">
+            <div style="width:100%;height:100%;border:6px solid #002147;padding:5px;box-sizing:border-box;">
+              <div style="width:100%;height:100%;border:2px solid #c5a059;padding:18px 40px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
+                <div>
+                  <!-- Stylized Geometric Shield Crest (original) -->
+                  <div style="width:46px;height:52px;margin:0 auto 6px;border-radius:6px 6px 24px 24px;background:#002147;border:2px solid #c5a059;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e5c682;font-weight:800;font-size:10px;line-height:1.1;">
+                    <span>★</span>
+                    <span style="font-size:8px;letter-spacing:0.08em;">STEM</span>
+                  </div>
+                  <p style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#002147;margin:0;">${escapeHtml(d.org)}</p>
+                  <p style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;margin:3px 0 0;">${escapeHtml(d.event)}</p>
+                  <h2 style="font-size:32px;font-weight:700;font-family:'Playfair Display','Lora',serif;letter-spacing:0.14em;color:#002147;margin:8px 0 0;">HONOURS DIPLOMA</h2>
+                  <div style="width:110px;height:2px;background:#c5a059;margin:6px auto 0;"></div>
+                </div>
+                <div>
+                  <p style="font-size:11px;font-style:italic;color:#475569;margin:0 0 4px;">This is to certify that</p>
+                  <p style="font-size:31px;font-style:italic;font-weight:700;color:#002147;margin:0 0 6px;">${escapeHtml(d.recipient)}</p>
+                  <p style="font-size:12.5px;font-weight:700;letter-spacing:0.1em;color:#9a7b2c;margin:4px 0;text-transform:uppercase;">${escapeHtml(d.award)}</p>
+                  <p style="font-size:11px;color:#334155;margin:4px 0;">has been awarded this honours certificate in recognition of the research project:</p>
+                  <p style="font-size:15px;font-weight:700;color:#0f172a;margin:4px auto;max-width:85%;line-height:1.35;">“${escapeHtml(d.project)}”</p>
+                  ${d.scoreLabel ? `<p style="display:inline-block;margin-top:6px;padding:2px 14px;border-radius:999px;background:#002147;color:#e5c682;font-size:10px;font-weight:700;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+                </div>
+                ${renderClassicSignersHtml(d, '#002147', dateStr, '#002147', '#c5a059', '#f5e4b8')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (d.tpl === 'mit') {
+        const mitCnt = d.signerCount || 2;
+        const mitCol = (r, o, n) => `
+          <div>
+            <p style="font-weight:700;color:#0f172a;font-size:11.5px;border-bottom:2px solid #0f172a;padding-bottom:3px;margin:0 0 4px;">${escapeHtml(n)}</p>
+            <p style="font-size:9px;font-weight:700;color:#750014;margin:0;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(r)}</p>
+            ${o ? `<p style="font-size:8.5px;color:#64748b;margin:1px 0 0;">${escapeHtml(o)}</p>` : ''}
+          </div>`;
+        const mitSigners = mitCnt === 1
+          ? `<div style="max-width:260px;margin-top:10px;">${mitCol(d.s1Role, d.s1Org, d.s1Name)}</div>`
+          : (mitCnt === 3
+            ? `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:10px;">${mitCol(d.s1Role, d.s1Org, d.s1Name)}${mitCol(d.s2Role, d.s2Org, d.s2Name)}${mitCol(d.s3Role, d.s3Org, d.s3Name)}</div>`
+            : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:10px;">${mitCol(d.s1Role, d.s1Org, d.s1Name)}${mitCol(d.s2Role, d.s2Org, d.s2Name)}</div>`);
+        const mitSealHtml = buildSealImgHtml(d, '#1e293b', '#750014', '#ffffff', 68);
+
+        return `
+          <div style="width:100%;height:100%;display:flex;background:#ffffff;box-sizing:border-box;font-family:'Be Vietnam Pro',Inter,sans-serif;color:#0f172a;overflow:hidden;">
+            <div style="width:18px;background:#750014;shrink:0;"></div>
+            <div style="width:62px;background:#1e293b;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 0;shrink:0;">
+              <div style="width:28px;height:28px;background:#750014;"></div>
+              <span style="color:#e2e8f0;font-weight:700;font-size:11px;letter-spacing:0.2em;writing-mode:vertical-rl;transform:rotate(180deg);">INNOVATION &amp; ENGINEERING</span>
+              <span style="color:#94a3b8;font-family:monospace;font-size:8px;writing-mode:vertical-rl;transform:rotate(180deg);">${escapeHtml(d.code)}</span>
+            </div>
+            <div style="flex:1;padding:30px 44px 26px 40px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
+                <div>
+                  <p style="font-size:11px;font-weight:800;letter-spacing:0.14em;text-transform:uppercase;color:#750014;margin:0;">${escapeHtml(d.org)}</p>
+                  <p style="font-size:9px;font-weight:600;color:#64748b;margin:3px 0 0;text-transform:uppercase;letter-spacing:0.08em;">${escapeHtml(d.event)}</p>
+                  <h2 style="font-size:40px;font-weight:800;letter-spacing:-0.03em;color:#0f172a;margin:14px 0 0;line-height:1;">CERTIFICATE</h2>
+                  <p style="font-size:11.5px;font-weight:700;letter-spacing:0.16em;color:#475569;margin:4px 0 0;text-transform:uppercase;">OF ENGINEERING EXCELLENCE</p>
+                </div>
+                <div style="shrink:0;">${mitSealHtml}</div>
+              </div>
+              <div>
+                <p style="font-size:9.5px;font-weight:700;letter-spacing:0.14em;color:#64748b;margin:0 0 6px;text-transform:uppercase;">AWARDED TO</p>
+                <p style="font-size:32px;font-weight:800;color:#0f172a;margin:0 0 6px;line-height:1.1;">${escapeHtml(d.recipient)}</p>
+                <div style="width:56px;height:4px;background:#750014;margin:8px 0 10px;"></div>
+                <p style="font-size:13px;font-weight:800;color:#750014;margin:0 0 4px;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(d.award)}</p>
+                <p style="font-size:11px;color:#475569;margin:2px 0;">For rigorous problem-solving and prototype innovation demonstrated in:</p>
+                <p style="font-size:15.5px;font-weight:700;color:#0f172a;margin:4px 0 0;max-width:92%;line-height:1.35;">“${escapeHtml(d.project)}”</p>
+                ${d.scoreLabel ? `<p style="display:inline-block;margin-top:8px;padding:3px 10px;background:#f1f5f9;border-left:4px solid #750014;font-family:monospace;font-size:10px;font-weight:700;color:#0f172a;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+              </div>
+              <div>
+                ${mitSigners}
+                <p style="font-size:8.5px;font-family:monospace;color:#94a3b8;margin:10px 0 0;">DATE: ${dateStr}  |  REF: ${escapeHtml(d.code)}</p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (d.tpl === 'stanford') {
+        return `
+          <div style="width:100%;height:100%;display:flex;flex-direction:column;background:#ffffff;box-sizing:border-box;font-family:'Cormorant Garamond','Lora','Times New Roman',serif;color:#1c1917;overflow:hidden;">
+            <div style="height:14px;background:#8c1515;"></div>
+            <div style="background:#f4f4f4;padding:18px 44px;border-bottom:1px solid #d6d3d1;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <p style="font-size:13px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8c1515;margin:0;font-family:'Be Vietnam Pro',Inter,Arial,sans-serif;">${escapeHtml(d.org)}</p>
+                <p style="font-size:9px;color:#57534e;margin:2px 0 0;font-family:'Be Vietnam Pro',Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:0.06em;">${escapeHtml(d.event)}</p>
+              </div>
+              <p style="font-size:9px;font-family:monospace;color:#57534e;margin:0;">${escapeHtml(d.code)}</p>
+            </div>
+            <div style="flex:1;padding:22px 48px 18px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;">
+              <div>
+                <h2 style="font-size:34px;font-weight:700;color:#2e2d29;margin:0;font-family:'Playfair Display','Lora',serif;letter-spacing:0.05em;">Certificate of Achievement</h2>
+                <p style="font-size:11px;font-style:italic;color:#57534e;margin:10px 0 4px;">This certifies that</p>
+                <p style="font-size:30px;font-weight:700;color:#8c1515;margin:0 0 6px;">${escapeHtml(d.recipient)}</p>
+                <div style="width:240px;height:1px;background:#8c1515;margin:0 auto 10px;"></div>
+                <p style="font-size:12.5px;font-weight:700;color:#2e2d29;font-family:'Be Vietnam Pro',Inter,Arial,sans-serif;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 6px;">${escapeHtml(d.award)}</p>
+                <p style="font-size:11px;color:#57534e;margin:2px 0;">has successfully completed and presented the STEM innovation project:</p>
+                <p style="font-size:15.5px;font-weight:700;color:#1c1917;margin:5px auto;max-width:85%;line-height:1.35;">“${escapeHtml(d.project)}”</p>
+                ${d.scoreLabel ? `<p style="display:inline-block;margin-top:6px;padding:3px 14px;border-radius:4px;background:#fef2f2;border:1px solid #8c1515;font-family:'Be Vietnam Pro',Inter,Arial,sans-serif;font-size:10px;font-weight:700;color:#8c1515;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+              </div>
+              ${renderClassicSignersHtml(d, '#8c1515', dateStr, '#b45309', '#f59e0b', '#fef3c7')}
+            </div>
+            <div style="height:10px;background:#8c1515;"></div>
+          </div>`;
+      }
+
+      // DESIGN 6: CAMBRIDGE HERITAGE TEAL & CHAMPAGNE GOLD
+      return `
+        <div style="width:100%;height:100%;padding:16px;background:#fefcf7;box-sizing:border-box;font-family:'Cormorant Garamond','Lora','Times New Roman',serif;color:#0f3d3e;">
+          <div style="width:100%;height:100%;border:6px solid #0f3d3e;padding:6px;box-sizing:border-box;">
+            <div style="width:100%;height:100%;border:1.5px solid #c8a951;padding:18px 40px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;">
+              <div style="position:absolute;top:5px;left:5px;width:12px;height:12px;background:#c8a951;transform:rotate(45deg);"></div>
+              <div style="position:absolute;top:5px;right:5px;width:12px;height:12px;background:#c8a951;transform:rotate(45deg);"></div>
+              <div style="position:absolute;bottom:5px;left:5px;width:12px;height:12px;background:#c8a951;transform:rotate(45deg);"></div>
+              <div style="position:absolute;bottom:5px;right:5px;width:12px;height:12px;background:#c8a951;transform:rotate(45deg);"></div>
+              <div>
+                <p style="font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:#0f3d3e;margin:0;">${escapeHtml(d.org)}</p>
+                <p style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#64748b;margin:3px 0 0;">${escapeHtml(d.event)}</p>
+                <h2 style="font-size:34px;font-weight:700;font-family:'Playfair Display','Lora',serif;letter-spacing:0.1em;color:#0f3d3e;margin:10px 0 0;">CERTIFICATE OF MERIT</h2>
+                <p style="font-size:10px;font-style:italic;letter-spacing:0.14em;color:#9a7b2c;margin:3px 0 0;">STEM RESEARCH &amp; DESIGN HONOURS</p>
+              </div>
+              <div>
+                <p style="font-size:11px;font-style:italic;color:#475569;margin:0 0 6px;">Presented with distinction to</p>
+                <p style="font-size:30px;font-weight:700;color:#0f3d3e;margin:0 0 6px;border-bottom:1.5px solid #c8a951;display:inline-block;padding:0 26px 4px;">${escapeHtml(d.recipient)}</p>
+                <p style="font-size:13px;font-weight:700;color:#0f766e;margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.08em;">${escapeHtml(d.award)}</p>
+                <p style="font-size:11px;color:#334155;margin:2px 0;">For outstanding scientific inquiry and creativity in:</p>
+                <p style="font-size:15px;font-weight:700;color:#0f172a;margin:4px auto;max-width:85%;line-height:1.35;">“${escapeHtml(d.project)}”</p>
+                ${d.scoreLabel ? `<p style="display:inline-block;margin-top:6px;padding:2px 14px;border-radius:4px;background:#ecfdf5;border:1px solid #0f766e;font-size:10px;font-weight:700;color:#0f3d3e;">${escapeHtml(d.scoreLabel)}</p>` : ''}
+              </div>
+              ${renderClassicSignersHtml(d, '#0f3d3e', dateStr, '#0f3d3e', '#c8a951', '#f5e4b8')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderCertificatePreview() {
+      const d = getCertData();
+      document.getElementById('certCodeBadge').textContent = d.code;
+      const wrap2 = document.getElementById('certSigner2Wrap');
+      const wrap3 = document.getElementById('certSigner3Wrap');
+      if (wrap2) wrap2.classList.toggle('hidden', d.signerCount < 2);
+      if (wrap3) wrap3.classList.toggle('hidden', d.signerCount < 3);
+      const pw = document.getElementById('certSealPresetWrap');
+      const uw = document.getElementById('certSealUploadWrap');
+      if (pw) pw.classList.toggle('hidden', d.sealMode !== 'preset');
+      if (uw) uw.classList.toggle('hidden', d.sealMode !== 'upload');
+      document.getElementById('certPreviewBox').innerHTML = buildCertificateHtml(d);
+    }
+
+    function printCertificate() {
+      const d = getCertData();
+      openPrintPopup(buildCertificateHtml(d), d.code, true, false);
+    }
+
+    // ================= BATCH CERTIFICATE PRINT =================
+    let cbSelectedIds = new Set();
+
+    function getBatchCandidateProjects() {
+      return [...state.projects].sort((a, b) => (b.total || 0) - (a.total || 0));
+    }
+
+    function openCertBatchModal() {
+      const tpl = document.getElementById('certTemplate').value;
+      document.getElementById('cbTemplate').value = tpl;
+      const list = getBatchCandidateProjects();
+      if (cbSelectedIds.size === 0) list.forEach(p => cbSelectedIds.add(p.id));
+      renderCertBatchRows();
+      const m = document.getElementById('certBatchModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeCertBatchModal() {
+      const m = document.getElementById('certBatchModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderCertBatchRows() {
+      const tbody = document.getElementById('cbProjectRows');
+      const tpl = document.getElementById('cbTemplate').value;
+      const awardMode = document.getElementById('cbAwardMode').value;
+      const fixedAward = document.getElementById('certAwardTitle').value.trim() || suggestAwardTitle(90, tpl);
+      const list = getBatchCandidateProjects();
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500">Chưa có dự án nào được lưu trong Bảng xếp hạng.</td></tr>`;
+        document.getElementById('cbCountLabel').textContent = 'Đã chọn 0 dự án';
+        return;
+      }
+      tbody.innerHTML = list.map(p => {
+        const checked = cbSelectedIds.has(p.id);
+        const aw = awardMode === 'fixed' ? fixedAward : suggestAwardTitle(p.total || 0, tpl);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 border border-slate-200 text-center">
+              <input type="checkbox" class="cb-row-check rounded border-slate-300 text-brand-600" data-id="${p.id}" ${checked ? 'checked' : ''}>
+            </td>
+            <td class="p-2.5 border border-slate-200 font-semibold text-slate-800 whitespace-nowrap">Nhóm ${padGroup(p.groupCode)} ${p.className ? '— ' + escapeHtml(p.className) : ''}</td>
+            <td class="p-2.5 border border-slate-200 text-slate-700">${escapeHtml(p.projectName)}</td>
+            <td class="p-2.5 border border-slate-200 text-center font-bold text-brand-800">${(p.total || 0).toFixed(1)}</td>
+            <td class="p-2.5 border border-slate-200 text-[11px] font-semibold text-slate-700">${escapeHtml(aw)}</td>
+          </tr>`;
+      }).join('');
+      tbody.querySelectorAll('.cb-row-check').forEach(ch => {
+        ch.addEventListener('change', (e) => {
+          if (e.target.checked) cbSelectedIds.add(e.target.dataset.id);
+          else cbSelectedIds.delete(e.target.dataset.id);
+          updateCbCount();
+        });
+      });
+      updateCbCount();
+    }
+
+    function updateCbCount() {
+      const list = getBatchCandidateProjects();
+      const count = list.filter(p => cbSelectedIds.has(p.id)).length;
+      document.getElementById('cbCountLabel').textContent = `Đã chọn ${count} / ${list.length} dự án`;
+    }
+
+    function buildBatchCertificatesPayload() {
+      const tpl = document.getElementById('cbTemplate').value;
+      const awardMode = document.getElementById('cbAwardMode').value;
+      const fixedAward = document.getElementById('certAwardTitle').value.trim();
+      const selected = getBatchCandidateProjects().filter(p => cbSelectedIds.has(p.id));
+      if (!selected.length) {
+        showToast('Vui lòng chọn ít nhất 1 dự án để in hàng loạt.');
+        return null;
+      }
+      const pagesHtml = selected.map(p => {
+        const d = buildCertDataFromProject(p, {
+          tpl,
+          award: awardMode === 'fixed' && fixedAward ? fixedAward : suggestAwardTitle(p.total || 0, tpl)
+        });
+        return `<div class="batch-page">${buildCertificateHtml(d)}</div>`;
+      }).join('');
+      const title = `GiayKhen_HangLoat_${selected.length}_DuAn_${tpl.toUpperCase()}`;
+      return { html: pagesHtml, title, count: selected.length };
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, align = 'center') {
+      ctx.textAlign = align;
+      const words = String(text || '').split(' ');
+      let line = '';
+      let cy = y;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, cy);
+          line = words[i] + ' ';
+          cy += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) ctx.fillText(line.trim(), x, cy);
+      return cy;
+    }
+
+    function loadImageAsync(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function drawCanvasSeal(ctx, img, x, y, size, shape, code, showCode) {
+      if (img) {
+        ctx.save();
+        if (shape === 'round') {
+          ctx.beginPath();
+          ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+        } else if (shape === 'rounded') {
+          const r = 24;
+          const lx = x - size / 2, ty = y - size / 2;
+          ctx.beginPath();
+          ctx.moveTo(lx + r, ty);
+          ctx.lineTo(lx + size - r, ty);
+          ctx.quadraticCurveTo(lx + size, ty, lx + size, ty + r);
+          ctx.lineTo(lx + size, ty + size - r);
+          ctx.quadraticCurveTo(lx + size, ty + size, lx + size - r, ty + size);
+          ctx.lineTo(lx + r, ty + size);
+          ctx.quadraticCurveTo(lx, ty + size, lx, ty + size - r);
+          ctx.lineTo(lx, ty + r);
+          ctx.quadraticCurveTo(lx, ty, lx + r, ty);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(img, lx, ty, size, size);
+        } else {
+          const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+          let dw = size, dh = size;
+          if (ratio > 1) dh = size / ratio;
+          else dw = size * ratio;
+          ctx.drawImage(img, x - dw / 2, y - dh / 2, dw, dh);
+        }
+        ctx.restore();
+      }
+      if (showCode && code) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 22px monospace';
+        ctx.fillText(code, x, y + size / 2 + 34);
+      }
+    }
+
+    function drawCanvasClassicSigners(ctx, W, d, accentColor, dateStr, sealImg) {
+      const cnt = d.signerCount || 2;
+      ctx.textAlign = 'center';
+      const drawCol = (cx, role, org, name, withDate) => {
+        if (withDate) {
+          ctx.fillStyle = '#57534e'; ctx.font = "italic 26px 'Lora', serif";
+          ctx.fillText(dateStr, cx, 1295);
+        }
+        ctx.fillStyle = accentColor; ctx.font = "700 27px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText((role || '').toUpperCase(), cx, 1345);
+        if (org) {
+          ctx.fillStyle = '#64748b'; ctx.font = "400 23px 'Be Vietnam Pro', Inter, sans-serif";
+          ctx.fillText(org, cx, 1380);
+        }
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 38px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(name || '', cx, 1550);
+      };
+
+      if (cnt === 1) {
+        drawCanvasSeal(ctx, sealImg, 470, 1430, 195, d.sealShape, d.code, d.showCode !== false);
+        drawCol(W - 580, d.s1Role, d.s1Org, d.s1Name, true);
+      } else if (cnt === 3) {
+        drawCol(450, d.s1Role, d.s1Org, d.s1Name, false);
+        drawCol(1040, d.s2Role, d.s2Org, d.s2Name, false);
+        drawCol(1640, d.s3Role, d.s3Org, d.s3Name, true);
+        drawCanvasSeal(ctx, sealImg, 2140, 1430, 175, d.sealShape, d.code, d.showCode !== false);
+      } else {
+        drawCol(580, d.s1Role, d.s1Org, d.s1Name, false);
+        drawCanvasSeal(ctx, sealImg, W / 2, 1430, 195, d.sealShape, d.code, d.showCode !== false);
+        drawCol(W - 580, d.s2Role, d.s2Org, d.s2Name, true);
+      }
+    }
+
+    async function downloadCertificatePng() {
+      const d = getCertData();
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+      const themeSeal = {
+        vn: ['#991b1b', '#d97706', '#fef3c7'],
+        harvard: ['#a51c30', '#b4975a', '#fdf8ee'],
+        oxford: ['#002147', '#c5a059', '#f5e4b8'],
+        mit: ['#1e293b', '#750014', '#ffffff'],
+        stanford: ['#b45309', '#f59e0b', '#fef3c7'],
+        cambridge: ['#0f3d3e', '#c8a951', '#f5e4b8']
+      }[d.tpl] || ['#991b1b', '#d97706', '#fef3c7'];
+
+      const sealUrl = getSealDataUrl(d, themeSeal[0], themeSeal[1], themeSeal[2]);
+      const sealImg = await loadImageAsync(sealUrl);
+
+      const W = 2480, H = 1754;
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const dateStr = formatDateVN(d.dateIso);
+
+      if (d.tpl === 'vn') {
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#fffdf5'); grad.addColorStop(1, '#fff7ed');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 22; ctx.strokeRect(70, 70, W - 140, H - 140);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6; ctx.strokeRect(108, 108, W - 216, H - 216);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1c1917'; ctx.font = "700 34px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', W / 2, 220);
+        ctx.fillStyle = '#44403c'; ctx.font = "italic 30px 'Lora', serif";
+        ctx.fillText('Độc lập – Tự do – Hạnh phúc', W / 2, 268);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 220, 285); ctx.lineTo(W / 2 + 220, 285); ctx.stroke();
+        ctx.fillStyle = '#7c2d12'; ctx.font = "700 36px 'Lora', serif";
+        ctx.fillText(d.org.toUpperCase(), W / 2, 355);
+        ctx.fillStyle = '#b91c1c'; ctx.font = "800 132px 'Playfair Display', 'Lora', serif";
+        ctx.fillText('GIẤY KHEN', W / 2, 505);
+        ctx.fillStyle = '#b45309'; ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), W / 2, 565);
+        ctx.fillStyle = '#57534e'; ctx.font = "italic 36px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText('Trân trọng khen thưởng', W / 2, 680);
+        ctx.fillStyle = '#1c1917'; ctx.font = "700 90px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(d.recipient, W / 2, 785);
+        ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]);
+        ctx.beginPath(); ctx.moveTo(W / 2 - 460, 812); ctx.lineTo(W / 2 + 460, 812); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#b91c1c'; ctx.font = "800 44px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), W / 2, 895);
+        ctx.fillStyle = '#44403c'; ctx.font = "400 32px 'Lora', serif";
+        ctx.fillText('Đã có thành tích xuất sắc trong thực hiện dự án STEM:', W / 2, 965);
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 50px 'Cormorant Garamond', 'Lora', serif";
+        wrapCanvasText(ctx, `“${d.project}”`, W / 2, 1040, W - 460, 64, 'center');
+        if (d.scoreLabel) {
+          ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+          const tw = ctx.measureText(d.scoreLabel).width + 80;
+          ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+          ctx.fillRect(W / 2 - tw / 2, 1145, tw, 60); ctx.strokeRect(W / 2 - tw / 2, 1145, tw, 60);
+          ctx.fillStyle = '#92400e'; ctx.fillText(d.scoreLabel, W / 2, 1185);
+        }
+        drawCanvasClassicSigners(ctx, W, d, '#991b1b', dateStr, sealImg);
+      } else if (d.tpl === 'harvard') {
+        ctx.fillStyle = '#a51c30'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fcfbf7'; ctx.fillRect(58, 58, W - 116, H - 116);
+        ctx.strokeStyle = '#b4975a'; ctx.lineWidth = 8; ctx.strokeRect(86, 86, W - 172, H - 172);
+        ctx.strokeStyle = '#a51c30'; ctx.lineWidth = 3; ctx.strokeRect(108, 108, W - 216, H - 216);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#a51c30'; ctx.font = "700 38px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.org.toUpperCase(), W / 2, 235);
+        ctx.strokeStyle = '#b4975a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 260, 265); ctx.lineTo(W / 2 + 260, 265); ctx.stroke();
+        ctx.fillStyle = '#57534e'; ctx.font = "600 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), W / 2, 315);
+        ctx.fillStyle = '#1c1917'; ctx.font = "700 120px 'Playfair Display', 'Lora', serif";
+        ctx.fillText('CERTIFICATE', W / 2, 470);
+        ctx.fillStyle = '#a51c30'; ctx.font = "italic 34px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText('OF ACADEMIC DISTINCTION IN STEM', W / 2, 525);
+        ctx.fillStyle = '#57534e'; ctx.font = "italic 32px 'Lora', serif";
+        ctx.fillText('Be it known that upon recommendation of the Board of Judges', W / 2, 650);
+        ctx.fillStyle = '#1c1917'; ctx.font = "700 94px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(d.recipient, W / 2, 765);
+        ctx.strokeStyle = '#b4975a'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 480, 795); ctx.lineTo(W / 2 + 480, 795); ctx.stroke();
+        ctx.fillStyle = '#a51c30'; ctx.font = "700 40px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), W / 2, 880);
+        ctx.fillStyle = '#44403c'; ctx.font = "400 32px 'Lora', serif";
+        ctx.fillText('has satisfactorily demonstrated excellence in the STEM project:', W / 2, 950);
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 50px 'Cormorant Garamond', 'Lora', serif";
+        wrapCanvasText(ctx, `“${d.project}”`, W / 2, 1025, W - 480, 62, 'center');
+        if (d.scoreLabel) {
+          ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+          const tw = ctx.measureText(d.scoreLabel).width + 72;
+          ctx.fillStyle = '#f8f5ec'; ctx.strokeStyle = '#b4975a'; ctx.lineWidth = 3;
+          ctx.fillRect(W / 2 - tw / 2, 1135, tw, 58); ctx.strokeRect(W / 2 - tw / 2, 1135, tw, 58);
+          ctx.fillStyle = '#78350f'; ctx.fillText(d.scoreLabel, W / 2, 1173);
+        }
+        drawCanvasClassicSigners(ctx, W, d, '#a51c30', dateStr, sealImg);
+      } else if (d.tpl === 'oxford') {
+        ctx.fillStyle = '#fdfbf5'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#002147'; ctx.lineWidth = 22; ctx.strokeRect(64, 64, W - 128, H - 128);
+        ctx.strokeStyle = '#c5a059'; ctx.lineWidth = 7; ctx.strokeRect(102, 102, W - 204, H - 204);
+        ctx.fillStyle = '#002147'; ctx.fillRect(W / 2 - 58, 165, 116, 110);
+        ctx.beginPath(); ctx.arc(W / 2, 275, 58, 0, Math.PI); ctx.fill();
+        ctx.strokeStyle = '#c5a059'; ctx.lineWidth = 6; ctx.strokeRect(W / 2 - 58, 165, 116, 110);
+        ctx.textAlign = 'center'; ctx.fillStyle = '#e5c682'; ctx.font = "800 32px serif";
+        ctx.fillText('★', W / 2, 225); ctx.font = "800 22px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('STEM', W / 2, 260);
+        ctx.fillStyle = '#002147'; ctx.font = "700 36px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.org.toUpperCase(), W / 2, 395);
+        ctx.fillStyle = '#64748b'; ctx.font = "600 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), W / 2, 442);
+        ctx.fillStyle = '#002147'; ctx.font = "700 96px 'Playfair Display', 'Lora', serif";
+        ctx.fillText('HONOURS DIPLOMA', W / 2, 558);
+        ctx.fillStyle = '#c5a059'; ctx.fillRect(W / 2 - 170, 585, 340, 6);
+        ctx.fillStyle = '#475569'; ctx.font = "italic 32px 'Lora', serif";
+        ctx.fillText('This is to certify that', W / 2, 675);
+        ctx.fillStyle = '#002147'; ctx.font = "italic 700 96px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(d.recipient, W / 2, 780);
+        ctx.fillStyle = '#9a7b2c'; ctx.font = "700 38px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), W / 2, 868);
+        ctx.fillStyle = '#334155'; ctx.font = "400 30px 'Lora', serif";
+        ctx.fillText('has been awarded this honours certificate in recognition of the research project:', W / 2, 938);
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 48px 'Cormorant Garamond', 'Lora', serif";
+        wrapCanvasText(ctx, `“${d.project}”`, W / 2, 1015, W - 480, 62, 'center');
+        if (d.scoreLabel) {
+          ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+          const tw = ctx.measureText(d.scoreLabel).width + 80;
+          ctx.fillStyle = '#002147'; ctx.fillRect(W / 2 - tw / 2, 1135, tw, 58);
+          ctx.fillStyle = '#e5c682'; ctx.fillText(d.scoreLabel, W / 2, 1173);
+        }
+        drawCanvasClassicSigners(ctx, W, d, '#002147', dateStr, sealImg);
+      } else if (d.tpl === 'mit') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#750014'; ctx.fillRect(0, 0, 56, H);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(56, 0, 174, H);
+        ctx.fillStyle = '#750014'; ctx.fillRect(104, 110, 78, 78);
+        ctx.save(); ctx.translate(145, H / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = "700 30px 'Be Vietnam Pro', Inter, sans-serif"; ctx.textAlign = 'center';
+        ctx.fillText('INNOVATION & ENGINEERING', 0, 0); ctx.restore();
+        const LX = 350;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#750014'; ctx.font = "800 34px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.org.toUpperCase(), LX, 210);
+        ctx.fillStyle = '#64748b'; ctx.font = "600 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), LX, 255);
+        ctx.fillStyle = '#0f172a'; ctx.font = "800 124px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('CERTIFICATE', LX, 425);
+        ctx.fillStyle = '#475569'; ctx.font = "700 34px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('OF ENGINEERING EXCELLENCE', LX, 485);
+        drawCanvasSeal(ctx, sealImg, W - 245, 255, 200, d.sealShape, d.code, d.showCode !== false);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#64748b'; ctx.font = "700 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('AWARDED TO', LX, 635);
+        ctx.fillStyle = '#0f172a'; ctx.font = "800 90px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.recipient, LX, 750);
+        ctx.fillStyle = '#750014'; ctx.fillRect(LX, 795, 190, 12);
+        ctx.fillStyle = '#750014'; ctx.font = "800 40px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), LX, 880);
+        ctx.fillStyle = '#475569'; ctx.font = "400 30px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText('For rigorous problem-solving and prototype innovation demonstrated in:', LX, 950);
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 46px 'Be Vietnam Pro', Inter, sans-serif";
+        wrapCanvasText(ctx, `“${d.project}”`, LX, 1025, W - LX - 160, 62, 'left');
+        if (d.scoreLabel) {
+          ctx.font = "700 26px monospace";
+          const tw = ctx.measureText(d.scoreLabel).width + 64;
+          ctx.fillStyle = '#f1f5f9'; ctx.fillRect(LX, 1140, tw, 60);
+          ctx.fillStyle = '#750014'; ctx.fillRect(LX, 1140, 12, 60);
+          ctx.fillStyle = '#0f172a'; ctx.fillText(d.scoreLabel, LX + 32, 1180);
+        }
+        const mitCnt = d.signerCount || 2;
+        const mitX = mitCnt === 3 ? [LX, LX + 660, LX + 1320] : [LX, 1220];
+        const mitW = mitCnt === 3 ? 560 : 620;
+        const signersArr = mitCnt === 1 ? [[d.s1Name, d.s1Role, d.s1Org]] : (mitCnt === 3 ? [[d.s1Name, d.s1Role, d.s1Org], [d.s2Name, d.s2Role, d.s2Org], [d.s3Name, d.s3Role, d.s3Org]] : [[d.s1Name, d.s1Role, d.s1Org], [d.s2Name, d.s2Role, d.s2Org]]);
+        signersArr.forEach(([nm, rl, og], idx) => {
+          const sx = mitX[idx];
+          ctx.fillStyle = '#0f172a'; ctx.font = "700 32px 'Be Vietnam Pro', Inter, sans-serif";
+          ctx.fillText(nm || '', sx, 1475);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(sx, 1495); ctx.lineTo(sx + mitW, 1495); ctx.stroke();
+          ctx.fillStyle = '#750014'; ctx.font = "700 24px 'Be Vietnam Pro', Inter, sans-serif";
+          ctx.fillText((rl || '').toUpperCase(), sx, 1538);
+          ctx.fillStyle = '#64748b'; ctx.font = "400 22px 'Be Vietnam Pro', Inter, sans-serif";
+          ctx.fillText(og || '', sx, 1574);
+        });
+        ctx.fillStyle = '#94a3b8'; ctx.font = "500 22px monospace";
+        ctx.fillText(`DATE: ${dateStr}${d.showCode !== false ? '  |  REF: ' + d.code : ''}`, LX, 1655);
+      } else if (d.tpl === 'stanford') {
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#8c1515'; ctx.fillRect(0, 0, W, 42); ctx.fillRect(0, H - 30, W, 30);
+        ctx.fillStyle = '#f4f4f4'; ctx.fillRect(0, 42, W, 200);
+        ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, 242); ctx.lineTo(W, 242); ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#8c1515'; ctx.font = "800 38px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.org.toUpperCase(), 140, 130);
+        ctx.fillStyle = '#57534e'; ctx.font = "600 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), 140, 180);
+        if (d.showCode !== false) {
+          ctx.textAlign = 'right'; ctx.fillStyle = '#57534e'; ctx.font = "600 24px monospace";
+          ctx.fillText(d.code, W - 140, 152);
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#2e2d29'; ctx.font = "700 100px 'Playfair Display', 'Lora', serif";
+        ctx.fillText('Certificate of Achievement', W / 2, 435);
+        ctx.fillStyle = '#57534e'; ctx.font = "italic 34px 'Lora', serif";
+        ctx.fillText('This certifies that', W / 2, 560);
+        ctx.fillStyle = '#8c1515'; ctx.font = "700 94px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(d.recipient, W / 2, 680);
+        ctx.fillStyle = '#8c1515'; ctx.fillRect(W / 2 - 340, 712, 680, 4);
+        ctx.fillStyle = '#2e2d29'; ctx.font = "700 38px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), W / 2, 805);
+        ctx.fillStyle = '#57534e'; ctx.font = "400 32px 'Lora', serif";
+        ctx.fillText('has successfully completed and presented the STEM innovation project:', W / 2, 880);
+        ctx.fillStyle = '#1c1917'; ctx.font = "700 50px 'Cormorant Garamond', 'Lora', serif";
+        wrapCanvasText(ctx, `“${d.project}”`, W / 2, 965, W - 460, 62, 'center');
+        if (d.scoreLabel) {
+          ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+          const tw = ctx.measureText(d.scoreLabel).width + 72;
+          ctx.fillStyle = '#fef2f2'; ctx.strokeStyle = '#8c1515'; ctx.lineWidth = 3;
+          ctx.fillRect(W / 2 - tw / 2, 1085, tw, 58); ctx.strokeRect(W / 2 - tw / 2, 1085, tw, 58);
+          ctx.fillStyle = '#8c1515'; ctx.fillText(d.scoreLabel, W / 2, 1123);
+        }
+        drawCanvasClassicSigners(ctx, W, d, '#8c1515', dateStr, sealImg);
+      } else {
+        ctx.fillStyle = '#fefcf7'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#0f3d3e'; ctx.lineWidth = 22; ctx.strokeRect(64, 64, W - 128, H - 128);
+        ctx.strokeStyle = '#c8a951'; ctx.lineWidth = 6; ctx.strokeRect(102, 102, W - 204, H - 204);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f3d3e'; ctx.font = "700 36px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.org.toUpperCase(), W / 2, 240);
+        ctx.fillStyle = '#64748b'; ctx.font = "600 24px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.event.toUpperCase(), W / 2, 288);
+        ctx.fillStyle = '#0f3d3e'; ctx.font = "700 98px 'Playfair Display', 'Lora', serif";
+        ctx.fillText('CERTIFICATE OF MERIT', W / 2, 435);
+        ctx.fillStyle = '#9a7b2c'; ctx.font = "italic 32px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText('STEM RESEARCH & DESIGN HONOURS', W / 2, 490);
+        ctx.fillStyle = '#475569'; ctx.font = "italic 34px 'Lora', serif";
+        ctx.fillText('Presented with distinction to', W / 2, 625);
+        ctx.fillStyle = '#0f3d3e'; ctx.font = "700 94px 'Cormorant Garamond', 'Lora', serif";
+        ctx.fillText(d.recipient, W / 2, 740);
+        ctx.strokeStyle = '#c8a951'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(W / 2 - 460, 770); ctx.lineTo(W / 2 + 460, 770); ctx.stroke();
+        ctx.fillStyle = '#0f766e'; ctx.font = "700 40px 'Be Vietnam Pro', Inter, sans-serif";
+        ctx.fillText(d.award.toUpperCase(), W / 2, 860);
+        ctx.fillStyle = '#334155'; ctx.font = "400 32px 'Lora', serif";
+        ctx.fillText('For outstanding scientific inquiry and creativity in:', W / 2, 935);
+        ctx.fillStyle = '#0f172a'; ctx.font = "700 50px 'Cormorant Garamond', 'Lora', serif";
+        wrapCanvasText(ctx, `“${d.project}”`, W / 2, 1015, W - 460, 62, 'center');
+        if (d.scoreLabel) {
+          ctx.font = "700 28px 'Be Vietnam Pro', Inter, sans-serif";
+          const tw = ctx.measureText(d.scoreLabel).width + 72;
+          ctx.fillStyle = '#ecfdf5'; ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 3;
+          ctx.fillRect(W / 2 - tw / 2, 1130, tw, 58); ctx.strokeRect(W / 2 - tw / 2, 1130, tw, 58);
+          ctx.fillStyle = '#0f3d3e'; ctx.fillText(d.scoreLabel, W / 2, 1168);
+        }
+        drawCanvasClassicSigners(ctx, W, d, '#0f3d3e', dateStr, sealImg);
+      }
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.code}_${d.tpl.toUpperCase()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Đã tải ảnh PNG: ${d.code}_${d.tpl.toUpperCase()}.png`);
     }
 
     function init() {
@@ -1649,6 +3835,14 @@
       document.getElementById('groupCode').addEventListener('input', updateLiveSummary);
       document.getElementById('scoreDate').addEventListener('change', updateLiveSummary);
 
+      const photoSizeModeEl = document.getElementById('photoSizeMode');
+      if (photoSizeModeEl) {
+        photoSizeModeEl.addEventListener('change', () => {
+          renderPhotos();
+          const psPhotoEl = document.getElementById('psPhotoSizeMode');
+          if (psPhotoEl) psPhotoEl.value = photoSizeModeEl.value;
+        });
+      }
       document.getElementById('photoInput').addEventListener('change', (e) => {
         handlePhotoUpload(e.target.files);
         e.target.value = '';
@@ -1698,6 +3892,190 @@
         if (confirmCallback) confirmCallback();
         closeConfirm();
       });
+
+      populateProjectSelectors();
+      ['psProjectSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => renderPrintSheetTab(true, false));
+      });
+      ['psDateMode', 'psCustomDate', 'psShowSubtitle', 'psShowMembers', 'psShowDesc', 'psShowPhotos', 'psPhotoSizeMode', 'psShowMentor', 'psShowSignatures',
+       'psSignerCount', 'psSignerHeight',
+       'psCustomSchool', 'psCustomTitle', 'psCustomSubtitle', 'psCustomCode', 'psCustomProjectName',
+       'psCustomGroup', 'psCustomTeamName', 'psCustomCategory', 'psCustomMentor', 'psCustomLocation',
+       'psCustomGrade',
+       'psCustomSigner1Role', 'psCustomSigner1Name', 'psCustomSigner1Note',
+       'psCustomSigner2Role', 'psCustomSigner2Name', 'psCustomSigner2Note',
+       'psCustomSigner3Role', 'psCustomSigner3Name', 'psCustomSigner3Note',
+       'psCustomComment'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => renderPrintSheetTab(false, false));
+          el.addEventListener('change', () => renderPrintSheetTab(false, false));
+        }
+      });
+      const psAddMemberBtn = document.getElementById('psAddMemberBtn');
+      if (psAddMemberBtn) {
+        psAddMemberBtn.addEventListener('click', () => {
+          const defClass = (psMembers[0]?.className || '').trim();
+          const defSchool = (document.getElementById('psCustomSchool')?.value || 'Trường THCS Trưng Vương').trim();
+          psMembers.push({ name: '', className: defClass, school: defSchool });
+          renderPsMembersEditor();
+          renderPrintSheetTab(false, false);
+        });
+      }
+      const psFillDefBtn = document.getElementById('psFillMemberDefaultsBtn');
+      if (psFillDefBtn) {
+        psFillDefBtn.addEventListener('click', () => {
+          const defClass = (psMembers[0]?.className || '').trim();
+          const defSchool = (document.getElementById('psCustomSchool')?.value || 'Trường THCS Trưng Vương').trim();
+          psMembers.forEach(m => {
+            if (!m.className) m.className = defClass;
+            if (!m.school) m.school = defSchool;
+          });
+          renderPsMembersEditor();
+          renderPrintSheetTab(false, false);
+          showToast('Đã điền nhanh Trường cho các dòng còn trống.');
+        });
+      }
+      renderPsMembersEditor();
+      const psCategoryPresetEl = document.getElementById('psCategoryPreset');
+      if (psCategoryPresetEl) {
+        psCategoryPresetEl.addEventListener('change', (e) => {
+          const v = e.target.value;
+          const inp = document.getElementById('psCustomCategory');
+          if (v !== '__custom__' && inp) {
+            inp.value = v;
+            renderPrintSheetTab(false, false);
+          } else if (inp) {
+            inp.focus();
+          }
+        });
+      }
+      const psCustomCatEl = document.getElementById('psCustomCategory');
+      if (psCustomCatEl && psCategoryPresetEl) {
+        psCustomCatEl.addEventListener('input', () => {
+          const match = Array.from(psCategoryPresetEl.options).some(o => o.value === psCustomCatEl.value.trim());
+          psCategoryPresetEl.value = match ? psCustomCatEl.value.trim() : '__custom__';
+        });
+      }
+      const psSubtitlePresetEl = document.getElementById('psSubtitlePreset');
+      if (psSubtitlePresetEl) {
+        psSubtitlePresetEl.addEventListener('change', (e) => {
+          const v = e.target.value;
+          const inp = document.getElementById('psCustomSubtitle');
+          if (v !== '__custom__' && inp) {
+            inp.value = v;
+            renderPrintSheetTab(false, false);
+          } else if (inp) {
+            inp.focus();
+          }
+        });
+      }
+      const psCustomSubEl = document.getElementById('psCustomSubtitle');
+      if (psCustomSubEl && psSubtitlePresetEl) {
+        psCustomSubEl.addEventListener('input', () => {
+          const match = Array.from(psSubtitlePresetEl.options).some(o => o.value === psCustomSubEl.value.trim());
+          psSubtitlePresetEl.value = match ? psCustomSubEl.value.trim() : '__custom__';
+        });
+      }
+      const psToggleBtn = document.getElementById('psToggleCustomBtn');
+      if (psToggleBtn) {
+        psToggleBtn.addEventListener('click', () => {
+          const panel = document.getElementById('psCustomPanel');
+          const icon = document.getElementById('psToggleCustomIcon');
+          const hidden = panel.classList.toggle('hidden');
+          icon.textContent = hidden ? '▸' : '▾';
+        });
+      }
+      const psResetBtn = document.getElementById('psResetCustomBtn');
+      if (psResetBtn) {
+        psResetBtn.addEventListener('click', () => {
+          renderPrintSheetTab(true, false);
+          showToast('Đã khôi phục thông tin phiếu chấm từ dữ liệu dự án gốc.');
+        });
+      }
+
+      document.getElementById('psPreviewModalBtn').addEventListener('click', previewFromSheetTab);
+      document.getElementById('psPrintBtn').addEventListener('click', printFromSheetTab);
+      document.getElementById('ppmCloseBtn').addEventListener('click', closePrintPreviewModal);
+      document.getElementById('ppmOpenTabBtn').addEventListener('click', () => openPrintPopup(lastPreviewHtml, lastPreviewTitle, lastPreviewLandscape, lastPreviewBatch));
+      document.getElementById('ppmDirectPrintBtn').addEventListener('click', () => { try { window.print(); } catch (e) { openPrintPopup(lastPreviewHtml, lastPreviewTitle, lastPreviewLandscape, lastPreviewBatch); } });
+      document.getElementById('ppmDownloadHtmlBtn').addEventListener('click', () => { const doc = buildStandalonePrintDoc(lastPreviewHtml, lastPreviewTitle, lastPreviewLandscape, lastPreviewBatch); downloadBlob(doc, 'text/html;charset=utf-8', `${slugifyAscii(lastPreviewTitle)}.html`); showToast('Đã tải tệp HTML in rời — mở rồi bấm Ctrl+P.'); });
+      document.getElementById('psWordBtn').addEventListener('click', exportWordFromSheetTab);
+
+      document.getElementById('certProjectSelect').addEventListener('change', (e) => fillCertificateFromProject(e.target.value));
+      document.getElementById('certTemplate').addEventListener('change', handleCertTemplateChange);
+      ['certAwardTitle', 'certRecipient', 'certProjectTitle', 'certOrg', 'certEvent', 'certDate', 'certScoreLabel', 'certSignerCount', 'certSigner1Role', 'certSigner1Name', 'certSigner1Org', 'certSigner2Role', 'certSigner2Name', 'certSigner2Org', 'certSigner3Role', 'certSigner3Name', 'certSigner3Org', 'certSealMode', 'certSealPreset', 'certSealShape', 'certShowCode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('input', renderCertificatePreview); el.addEventListener('change', renderCertificatePreview); }
+      });
+      document.getElementById('certPrintBtn').addEventListener('click', printCertificate);
+      document.getElementById('certDownloadPngBtn').addEventListener('click', downloadCertificatePng);
+
+      // Batch certificate modal listeners
+      document.getElementById('certBatchOpenBtn').addEventListener('click', openCertBatchModal);
+      document.getElementById('cbCloseBtn').addEventListener('click', closeCertBatchModal);
+      document.getElementById('cbTemplate').addEventListener('change', renderCertBatchRows);
+      document.getElementById('cbAwardMode').addEventListener('change', renderCertBatchRows);
+      document.getElementById('cbSelectAllBtn').addEventListener('click', () => {
+        getBatchCandidateProjects().forEach(p => cbSelectedIds.add(p.id));
+        renderCertBatchRows();
+      });
+      document.getElementById('cbSelectHighBtn').addEventListener('click', () => {
+        cbSelectedIds.clear();
+        getBatchCandidateProjects().filter(p => (p.total || 0) >= 80).forEach(p => cbSelectedIds.add(p.id));
+        renderCertBatchRows();
+      });
+      document.getElementById('cbClearBtn').addEventListener('click', () => {
+        cbSelectedIds.clear();
+        renderCertBatchRows();
+      });
+      document.getElementById('cbPreviewBtn').addEventListener('click', () => {
+        const payload = buildBatchCertificatesPayload();
+        if (!payload) return;
+        closeCertBatchModal();
+        openPrintPreviewModal(payload.html, payload.title, true, true);
+      });
+      document.getElementById('cbOpenTabBtn').addEventListener('click', () => {
+        const payload = buildBatchCertificatesPayload();
+        if (!payload) return;
+        openPrintPopup(payload.html, payload.title, true, true);
+      });
+      document.getElementById('cbDownloadHtmlBtn').addEventListener('click', () => {
+        const payload = buildBatchCertificatesPayload();
+        if (!payload) return;
+        const doc = buildStandalonePrintDoc(payload.html, payload.title, true, true);
+        downloadBlob(doc, 'text/html;charset=utf-8', `${slugifyAscii(payload.title)}.html`);
+        showToast(`Đã tải file in hàng loạt (${payload.count} trang A4 ngang).`);
+      });
+
+      const sealUploadEl = document.getElementById('certSealUploadInput');
+      if (sealUploadEl) {
+        sealUploadEl.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            customSealDataUrl = ev.target.result;
+            document.getElementById('certSealMode').value = 'upload';
+            document.getElementById('certSealUploadStatus').textContent = `Đã tải: ${file.name}`;
+            renderCertificatePreview();
+            showToast(`Đã chèn ảnh biểu trưng: ${file.name}`);
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+      }
+      const sealClearBtn = document.getElementById('certSealClearBtn');
+      if (sealClearBtn) {
+        sealClearBtn.addEventListener('click', () => {
+          customSealDataUrl = '';
+          document.getElementById('certSealUploadStatus').textContent = 'Chưa tải ảnh riêng.';
+          renderCertificatePreview();
+        });
+      }
+      renderSealThumbs();
+      fillCertificateFromProject('__current__');
     }
 
     document.addEventListener('DOMContentLoaded', init);

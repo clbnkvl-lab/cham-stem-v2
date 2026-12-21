@@ -13,7 +13,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
+          fontFamily: { sans: ['Be Vietnam Pro', 'Inter', 'system-ui', '-apple-system', 'sans-serif'], display: ['Playfair Display', 'Lora', 'serif'] },
           colors: {
             brand: {
               50: '#fff7ed',
@@ -31,16 +31,275 @@
     };
   </script>
   <style>
+    /* =====================================================================
+       DESIGN PHILOSOPHY: "ACADEMIC EDITORIAL PRECISION"
+       - 60% Quiet Alabaster Surface (#f4f2ed canvas + #ffffff sheets)
+       - 30% Architectural Ink (#111827 navy-charcoal & #4b5563 slate)
+       - 10% Terracotta-Copper Accent (#c2410c / #ea580c) + muted Gold (#b45309)
+       - Strict tabular numerals, 1px warm hairlines, serene tactile depth
+       ===================================================================== */
+    :root {
+      --canvas: #f4f2ed;
+      --paper: #ffffff;
+      --paper-tint: #fbfaf7;
+      --hairline: #ddd6ca;
+      --hairline-strong: #c9bfb0;
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --accent: #ea580c;
+      --accent-deep: #c2410c;
+      --accent-soft: #fdf4ea;
+      --gold: #b45309;
+    }
+
     html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
-    .tab-btn.active { background: #ea580c; color: #ffffff; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25); }
-    .rubric-level-btn.selected { border-color: #ea580c; background: #fff7ed; color: #9a3412; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.2); }
-    .framework-card.selected { border-color: #ea580c; background: #fff7ed; box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.18); }
-    input[type="range"] { accent-color: #ea580c; }
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 0),
+        radial-gradient(ellipse 70% 45% at 0% 0%, rgba(194, 65, 12, 0.055), transparent 62%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(17, 24, 39, 0.045), transparent 58%);
+      background-size: 26px 26px, 100% 100%, 100% 100%;
+      background-position: -1px -1px, 0 0, 0 0;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Architectural top rule */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #111827 0%, #7c2d12 45%, #ea580c 72%, #d97706 100%);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    /* Precision Editorial Numbers */
+    .tabular-nums, td, input[type="number"], #liveTotalScore {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Frosted Architectural Header */
+    header.no-print {
+      background: rgba(255, 255, 255, 0.90) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--hairline) !important;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 28px -18px rgba(17, 24, 39, 0.16);
+    }
+
+    .brand-logo-mark {
+      background: linear-gradient(145deg, #111827 0%, #1f2937 52%, #c2410c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 18px -6px rgba(17, 24, 39, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.08em;
+    }
+
+    .brand-title-serif {
+      font-family: 'Playfair Display', 'Lora', 'Be Vietnam Pro', serif;
+      letter-spacing: -0.015em;
+    }
+
+    /* Segmented Navigation Dock */
+    .nav-dock {
+      background: #ede9e0;
+      border: 1px solid var(--hairline);
+      padding: 4px;
+      border-radius: 13px;
+      box-shadow: inset 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+    .tab-btn {
+      border-radius: 9px !important;
+      color: #4b5563;
+      border: 1px solid transparent;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.78) !important;
+      color: #111827;
+    }
+    .tab-btn.active {
+      background: linear-gradient(145deg, #111827 0%, #1f2937 100%) !important;
+      color: #ffffff !important;
+      border-color: #111827 !important;
+      box-shadow: 0 4px 12px -2px rgba(17, 24, 39, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .tab-btn.active #navCount {
+      background: #ea580c !important;
+      color: #ffffff !important;
+    }
+
+    /* Editorial Hairline Sheets */
+    main .rounded-2xl.bg-white {
+      background: var(--paper) !important;
+      border: 1px solid var(--hairline) !important;
+      box-shadow:
+        0 1px 2px rgba(17, 24, 39, 0.03),
+        0 12px 32px -20px rgba(17, 24, 39, 0.12) !important;
+    }
+
+    /* Subtle Section Eyebrow */
+    .editorial-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      margin-bottom: 3px;
+    }
+
+    /* Framework Selector Cards */
+    .framework-card {
+      position: relative;
+      border: 1px solid var(--hairline) !important;
+      background: var(--paper-tint);
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .framework-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+    .framework-card:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+      border-color: var(--hairline-strong) !important;
+      box-shadow: 0 10px 22px -14px rgba(17, 24, 39, 0.2);
+    }
+    .framework-card.selected {
+      border-color: #c2410c !important;
+      background: linear-gradient(180deg, #fffdf9 0%, #fdf4ea 100%) !important;
+      box-shadow: 0 0 0 1px rgba(194, 65, 12, 0.24), 0 12px 24px -14px rgba(194, 65, 12, 0.3) !important;
+    }
+    .framework-card.selected::before {
+      background: linear-gradient(90deg, #111827 0%, #ea580c 60%, #d97706 100%);
+    }
+
+    /* Rubric Level Cards */
+    .rubric-level-btn {
+      position: relative;
+      border: 1px solid var(--hairline) !important;
+      background: #ffffff;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .rubric-level-btn:hover {
+      transform: translateY(-1px);
+      border-color: #fb923c !important;
+      box-shadow: 0 6px 14px -10px rgba(194, 65, 12, 0.28);
+    }
+    .rubric-level-btn.selected {
+      border-color: #ea580c !important;
+      background: linear-gradient(135deg, #fffaf3 0%, #ffedd5 100%) !important;
+      color: #9a3412 !important;
+      box-shadow: inset 3px 0 0 #c2410c, 0 0 0 1px rgba(234, 88, 12, 0.22) !important;
+    }
+
+    /* Science Banner: Editorial Callout */
+    #scienceBanner {
+      background: linear-gradient(135deg, #fffdf9 0%, #fdf6ee 100%) !important;
+      border: 1px solid #ead4ba !important;
+      border-left: 4px solid #c2410c !important;
+    }
+
+    /* Executive Obsidian Score Console */
+    .score-hero-card {
+      background:
+        radial-gradient(ellipse 95% 85% at 100% 0%, rgba(234, 88, 12, 0.28), transparent 62%),
+        radial-gradient(ellipse 70% 70% at 0% 100%, rgba(217, 119, 6, 0.12), transparent 60%),
+        linear-gradient(155deg, #0b1120 0%, #172033 100%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      position: relative;
+      overflow: hidden;
+    }
+    .score-hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+    #liveTotalScore {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      letter-spacing: -0.04em;
+      text-shadow: 0 2px 16px rgba(234, 88, 12, 0.25);
+    }
+
+    /* Buttons */
+    button.bg-brand-600 {
+      background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%) !important;
+      border: 1px solid #9a3412;
+      box-shadow: 0 4px 12px -2px rgba(194, 65, 12, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    button.bg-brand-600:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px -3px rgba(194, 65, 12, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    button.bg-brand-600:active { transform: translateY(0); }
+
+    /* Form Controls */
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      border-color: var(--hairline-strong);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+      border-color: #c2410c !important;
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.13) !important;
+      outline: none;
+    }
+
+    /* Sculpted Range Track & Thumb */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5dfd5;
+      accent-color: #ea580c;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #f97316, #c2410c);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 7px rgba(194, 65, 12, 0.45);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+
+    /* Refined Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c9bfb0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+    /* Editorial Table Headers */
+    table thead tr {
+      background: #f5f2ec;
+    }
+
     .print-only { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 12mm 10mm; }
-      body { background: #ffffff !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body::before { display: none !important; }
+      body { background: #ffffff !important; background-image: none !important; color: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
       body.print-mode-cert #printArea { display: none !important; }
@@ -123,6 +382,91 @@
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl"></div>
 
   <!-- Confirm Modal -->
+  <!-- MULTI-DEVICE CLOUD SYNC MODAL -->
+  <div id="cloudSyncModal" class="no-print hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-4">
+        <div>
+          <p class="editorial-eyebrow">Đồng bộ trực tuyến đa thiết bị · Hội đồng BGK</p>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Kết nối chấm đồng thời qua Google Sheets</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Miễn phí 100%, không cần máy chủ riêng. Dữ liệu an toàn trong Google Drive của nhà trường.</p>
+        </div>
+        <button id="cloudSyncCloseBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Đóng</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="syncEndpointInput" class="block font-semibold text-slate-700 mb-1">Đường dẫn Web App (Google Apps Script URL kết thúc bằng <code>/exec</code>)</label>
+            <input id="syncEndpointInput" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+          </div>
+          <div>
+            <label for="syncRoomInput" class="block font-semibold text-slate-700 mb-1">Mã phòng chấm (dùng chung cho cả Hội đồng)</label>
+            <input id="syncRoomInput" type="text" placeholder="STEM-TV-2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono uppercase focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+          </div>
+          <div>
+            <label for="syncJudgeDefaultInput" class="block font-semibold text-slate-700 mb-1">Tên giám khảo trên thiết bị này</label>
+            <input id="syncJudgeDefaultInput" type="text" placeholder="Ví dụ: Thầy Nguyễn Kiêm Tuấn (GK 1)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+          </div>
+          <div>
+            <label for="syncIntervalSelect" class="block font-semibold text-slate-700 mb-1">Tự động kéo phiếu mới về Bảng xếp hạng</label>
+            <select id="syncIntervalSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800">
+              <option value="0">Tắt (chỉ kéo khi bấm Đồng bộ ngay)</option>
+              <option value="15">Mỗi 15 giây (khuyên dùng cho Chủ tịch BGK)</option>
+              <option value="30">Mỗi 30 giây</option>
+              <option value="60">Mỗi 60 giây</option>
+            </select>
+          </div>
+          <div class="flex items-end pb-1.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+              <input id="syncAutoPushCheck" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+              Tự động gửi lên đám mây khi bấm "Lưu"
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="saveCloudSyncBtn" type="button" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">Lưu &amp; Kết nối</button>
+          <button id="syncPullNowModalBtn" type="button" class="rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition">Kéo phiếu mới về ngay</button>
+          <button id="syncPushAllBtn" type="button" class="rounded-lg border border-brand-300 bg-brand-50 px-3.5 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-100 transition">Đẩy toàn bộ phiếu máy này lên</button>
+          <button id="copyInviteLinkModalBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Sao chép link mời BGK</button>
+          <button id="disableCloudSyncBtn" type="button" class="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 transition ml-auto">Ngắt kết nối</button>
+        </div>
+
+        <div id="syncModalFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs"></div>
+
+        <!-- 3-step Setup Guide + Copyable Google Apps Script Code -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Hướng dẫn cài đặt 1 lần (3 phút, miễn phí vĩnh viễn)</h4>
+            <button id="copyAppsScriptBtn" type="button" class="rounded-lg bg-brand-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-brand-700 transition">Sao chép mã Apps Script</button>
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-700 leading-relaxed">
+            <li>Tạo 1 <strong>Google Trang tính (Google Sheets)</strong> mới, vào menu <strong>Tiện ích mở rộng → Apps Script</strong>.</li>
+            <li>Xóa toàn bộ mã mặc định, bấm nút <strong>Sao chép mã Apps Script</strong> ở trên rồi dán vào và nhấn <strong>Lưu (Ctrl+S)</strong>.</li>
+            <li>Bấm <strong>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web</strong>, chọn: <em>Thực thi dưới dạng: Tôi</em> và <em>Ai có quyền truy cập: <strong>Bất kỳ ai</strong></em> → chép URL kết thúc bằng <code>/exec</code> dán vào ô phía trên.</li>
+          </ol>
+          <p class="text-[11px] text-slate-500"><strong>Mẹo cho ngày thi:</strong> Sau khi kết nối, bấm <em>Sao chép link mời BGK</em> rồi gửi qua nhóm Zalo. Các giám khảo bấm vào link trên điện thoại/iPad/laptop là tự động vào đúng phòng chấm và gửi điểm về cùng một bảng xếp hạng.</p>
+          <pre id="appsScriptCodePreview" class="max-h-40 overflow-auto rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] leading-relaxed font-mono select-all"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT SCIENTIFIC AUDIT MODAL -->
+  <div id="projectAuditModal" class="no-print hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-4">
+        <div>
+          <p class="editorial-eyebrow">Hồ sơ tổng hợp &amp; Căn cứ xếp hạng khoa học</p>
+          <h3 id="auditModalTitle" class="text-base sm:text-lg font-bold text-slate-900">Chi tiết dự án</h3>
+          <p id="auditModalSub" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="auditModalClose" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Đóng</button>
+      </div>
+      <div id="auditModalBody" class="flex-1 overflow-y-auto p-5 space-y-5 text-sm"></div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
       <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Xác nhận thao tác</h3>
@@ -158,22 +502,26 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-wrap items-center justify-between gap-3 py-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white font-extrabold text-sm shadow-sm">
+          <div class="brand-logo-mark flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white font-extrabold text-xs tracking-wider">
             STEM
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">STEM Scoring Studio International</h1>
+            <h1 class="brand-title-serif text-lg sm:text-xl font-bold text-slate-900 truncate">STEM Scoring Studio International</h1>
             <p class="text-xs text-slate-500 truncate">5 khung chấm dự án STEM chuẩn quốc tế · Đối chiếu liên chuẩn &amp; cơ sở khoa học</p>
           </div>
         </div>
+        <button id="headerSyncPill" type="button" class="hidden md:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand-300 hover:bg-brand-50 transition shadow-sm shrink-0">
+          <span id="headerSyncDot" class="h-2 w-2 rounded-full bg-slate-300"></span>
+          <span id="headerSyncText">Đồng bộ BGK: Cục bộ</span>
+        </button>
 
-        <nav class="flex flex-wrap items-center gap-1.5" aria-label="Điều hướng chính">
+        <nav class="nav-dock flex flex-wrap items-center gap-1" aria-label="Điều hướng chính">
           <button type="button" data-tab="score" class="tab-btn active rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Chấm điểm</button>
           <button type="button" data-tab="board" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Bảng xếp hạng <span id="navCount" class="ml-1 rounded-full bg-brand-100 px-1.5 py-0.5 text-[11px] font-bold text-brand-800">0</span></button>
           <button type="button" data-tab="compare" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Đối chiếu chuẩn quốc tế</button>
           <button type="button" data-tab="foundations" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Cơ sở thiết kế</button>
           <button type="button" data-tab="printsheet" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">In phiếu chấm</button>
-          <button type="button" data-tab="certificate" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-brand-800 bg-brand-50 border border-brand-200 hover:bg-brand-100 transition">Giấy khen / Certificate</button>
+          <button type="button" data-tab="certificate" class="tab-btn rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-brand-700 transition">Giấy khen / Certificate</button>
         </nav>
       </div>
     </div>
@@ -189,7 +537,7 @@
       <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">1. Chọn phương án chấm điểm theo chuẩn quốc tế</h2>
+            <p class="editorial-eyebrow">Giai đoạn 01 · Khung chuẩn quốc tế</p><h2 class="text-base font-bold text-slate-900 flex items-center gap-2.5"><span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">01</span>Chọn phương án chấm điểm theo chuẩn quốc tế</h2>
             <p class="text-xs text-slate-500 mt-0.5">Toàn bộ 5 phương án đều xây dựng trên các khung học thuật và tổ chức khảo thí quốc tế uy tín (tổng 100 điểm).</p>
           </div>
           <button id="toggleScienceBtn" type="button" class="rounded-lg border border-brand-200 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100 transition">
@@ -220,7 +568,9 @@
           <!-- Metadata -->
           <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h2 class="text-base font-bold text-slate-900">2. Thông tin dự án &amp; giám khảo</h2>
+              <div>
+                <p class="editorial-eyebrow">Giai đoạn 02 · Hồ sơ dự án</p><h2 class="text-base font-bold text-slate-900 flex items-center gap-2.5"><span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">02</span>Thông tin dự án &amp; giám khảo</h2>
+              </div>
               <div class="flex items-center gap-2">
                 <button id="newProjectBtn" type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Phiếu mới</button>
                 <span id="editingBadge" class="hidden rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Đang chỉnh sửa bản đã lưu</span>
@@ -350,7 +700,7 @@
           <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 class="text-base font-bold text-slate-900">3. Đánh giá theo từng tiêu chí chuẩn quốc tế</h2>
+                <p class="editorial-eyebrow">Giai đoạn 03 · Rubric chấm điểm</p><h2 class="text-base font-bold text-slate-900 flex items-center gap-2.5"><span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">03</span>Đánh giá theo từng tiêu chí chuẩn quốc tế</h2>
                 <p class="text-xs text-slate-500 mt-0.5">Mỗi tiêu chí có nhãn hành vi 4 mức (theo nguyên tắc Constructive Alignment) và mã năng lực tham chiếu.</p>
               </div>
               <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Tổng tối đa: 100 điểm</span>
@@ -362,7 +712,7 @@
           <!-- Comment & Photos -->
           <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-5">
             <div>
-              <h2 class="text-base font-bold text-slate-900 mb-2">4. Nhận xét chung &amp; khuyến nghị cải tiến</h2>
+              <p class="editorial-eyebrow">Giai đoạn 04 · Phản hồi &amp; Minh chứng</p><h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2.5"><span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">04</span>Nhận xét chung &amp; khuyến nghị cải tiến</h2>
               <textarea id="overallComment" rows="3" placeholder="Điểm nổi bật về cơ sở khoa học, chất lượng nguyên mẫu và gợi ý nâng cấp ở vòng tiếp theo..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"></textarea>
             </div>
 
@@ -393,22 +743,25 @@
 
         <!-- Right: Sticky Live Score Panel -->
         <aside class="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kết quả tạm tính</span>
-              <span id="liveGradeBadge" class="rounded-full px-3 py-1 text-xs font-bold bg-slate-100 text-slate-700">Chưa chấm</span>
-            </div>
+          <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+            <div class="score-hero-card p-5 text-white">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-amber-200/90">Kết quả tạm tính</span>
+                <span id="liveGradeBadge" class="rounded-full px-3 py-1 text-xs font-bold bg-white/15 text-white border border-white/20">Chưa chấm</span>
+              </div>
 
-            <div class="mt-3 flex items-baseline gap-2">
-              <span id="liveTotalScore" class="text-5xl font-extrabold text-brand-700 tabular-nums">0.0</span>
-              <span class="text-lg font-semibold text-slate-400">/ 100</span>
-            </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span id="liveTotalScore" class="text-5xl font-extrabold text-white tabular-nums tracking-tight">0.0</span>
+                <span class="text-lg font-semibold text-slate-400">/ 100</span>
+              </div>
 
-            <div class="mt-3 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div id="liveProgressBar" class="h-full rounded-full bg-brand-600 transition-all duration-200" style="width: 0%"></div>
+              <div class="mt-4 h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+                <div id="liveProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);"></div>
+              </div>
             </div>
+            <div class="p-5 pt-4">
 
-            <p id="liveFileName" class="mt-3 text-[11px] font-mono text-slate-500 break-all bg-slate-50 rounded-lg px-2.5 py-2 border border-slate-200"></p>
+            <p id="liveFileName" class="text-[11px] font-mono text-slate-600 break-all bg-stone-50 rounded-lg px-3 py-2 border border-stone-200"></p>
 
             <div class="mt-4 relative h-64">
               <canvas id="radarChart"></canvas>
@@ -430,6 +783,7 @@
                 Đặt lại điểm số tiêu chí về 0
               </button>
             </div>
+            </div>
           </div>
         </aside>
       </div>
@@ -437,6 +791,73 @@
 
     <!-- TAB 2: LEADERBOARD & STATS -->
     <section id="tab-board" class="hidden space-y-6">
+      <!-- Top Editorial Header & Council Reliability Strip -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p class="editorial-eyebrow">Trung tâm điều phối · Hội đồng Ban Giám khảo</p>
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2.5">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-amber-300 text-[11px] font-extrabold">BGK</span>
+              Tổng hợp phiếu chấm &amp; Đề xuất xếp hạng khoa học
+            </h2>
+            <p class="text-xs text-slate-500 mt-1 max-w-3xl">Gộp toàn bộ phiếu chấm của các giám khảo về cùng một hồ sơ dự án, kiểm định độ đồng thuận (SD, Range) và so sánh minh bạch các phương án xử lí thống kê trước khi chốt bảng xếp hạng.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition">
+              + Gộp phiếu BGK (JSON)
+              <input id="mergeJsonInput" type="file" accept=".json,application/json" multiple class="hidden">
+            </label>
+            <button id="seedMultiJudgeBtn" type="button" class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition">
+              + Tải mẫu 3 GK
+            </button>
+            <button id="printBoardReportBtn" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition">
+              In Biên bản xếp hạng
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Multi-Device Cloud Sync Strip -->
+        <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="syncStatusDot" class="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400"></span>
+            <div class="min-w-0">
+              <div id="syncStatusTitle" class="text-xs font-bold text-slate-800 truncate">Chế độ cục bộ (chưa bật đồng bộ đa thiết bị)</div>
+              <div id="syncStatusSub" class="text-[11px] text-slate-500 truncate">Kết nối Google Sheet + Apps Script miễn phí để nhiều giám khảo chấm cùng lúc trên nhiều máy và tự gom về một chỗ.</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="syncNowBtn" type="button" class="hidden rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition">Đồng bộ ngay</button>
+            <button id="copyInviteLinkBtn" type="button" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">Sao chép link mời BGK</button>
+            <button id="openCloudSyncBtn" type="button" class="rounded-lg border border-brand-300 bg-white px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-50 transition">Cấu hình đồng bộ BGK</button>
+          </div>
+        </div>
+
+        <!-- Council Reliability Summary -->
+        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Hồ sơ dự án hợp nhất</p>
+            <p id="aggProjCount" class="mt-0.5 text-xl font-extrabold text-slate-900 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Tổng phiếu BGK</p>
+            <p id="aggSheetCount" class="mt-0.5 text-xl font-extrabold text-slate-900 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Giám khảo tham gia</p>
+            <p id="aggJudgeCount" class="mt-0.5 text-xl font-extrabold text-brand-700 tabular-nums">0</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Độ lệch TB (SD)</p>
+            <p id="aggMeanSd" class="mt-0.5 text-xl font-extrabold text-slate-800 tabular-nums">—</p>
+          </div>
+          <div class="rounded-xl bg-amber-50/70 border border-amber-200 px-3.5 py-2.5">
+            <p class="text-[11px] font-semibold text-amber-800 uppercase tracking-wide">Cần hội chẩn lại</p>
+            <p id="aggFlagCount" class="mt-0.5 text-xl font-extrabold text-amber-800 tabular-nums">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Existing KPI Row (Preserved 100%) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
           <p class="text-xs font-medium text-slate-500">Tổng dự án</p>
@@ -464,17 +885,64 @@
         </div>
       </div>
 
+      <!-- Statistical Processing & Ranking Rationale Panel -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="editorial-eyebrow">Phương án xử lí dữ liệu &amp; Đề xuất xếp hạng</p>
+            <h3 class="text-base font-bold text-slate-900">Thiết lập thuật toán tổng hợp điểm</h3>
+          </div>
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <button id="boardModeAggBtn" type="button" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition">Tổng hợp theo dự án (BGK)</button>
+            <button id="boardModeRawBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Từng phiếu chấm rời</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="rankingMethod" class="block text-xs font-semibold text-slate-700 mb-1">Phương án xử lí điểm chính</label>
+            <select id="rankingMethod" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+              <option value="raw_mean">1. Trung bình cộng thô (Raw Mean — x̄)</option>
+              <option value="trimmed_mean">2. Bỏ cực trị (Olympic Trimmed Mean)</option>
+              <option value="median">3. Trung vị (Median — kháng nhiễu ngoại lai)</option>
+              <option value="zscore">4. Chuẩn hóa Z-score theo giám khảo (Chuẩn ISEF)</option>
+            </select>
+          </div>
+          <div>
+            <label for="consensusLambda" class="block text-xs font-semibold text-slate-700 mb-1">Hệ số ưu tiên đồng thuận (λ × SD)</label>
+            <select id="consensusLambda" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+              <option value="0">λ = 0.00 (Không phạt độ lệch)</option>
+              <option value="0.15">λ = 0.15 (Ưu tiên nhẹ độ đồng thuận)</option>
+              <option value="0.25">λ = 0.25 (Ưu tiên vừa độ đồng thuận)</option>
+              <option value="0.5">λ = 0.50 (Ưu tiên mạnh độ đồng thuận)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tieBreaker" class="block text-xs font-semibold text-slate-700 mb-1">Quy tắc xử lí khi đồng điểm</label>
+            <select id="tieBreaker" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+              <option value="sd_asc">Ưu tiên độ lệch chuẩn (SD) thấp hơn</option>
+              <option value="min_desc">Ưu tiên điểm sàn (Min) cao hơn</option>
+              <option value="latest_date">Ưu tiên phiếu cập nhật mới nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="methodRationaleBox" class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-slate-700 leading-relaxed"></div>
+      </div>
+
+      <!-- Existing Distribution Chart & Export/Import Toolbar (Preserved 100%) -->
       <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">Phổ phân bố xếp loại dự án</h2>
-            <p class="text-xs text-slate-500">Tự động cập nhật khi bạn thêm, sửa hoặc xóa bài chấm.</p>
+            <p class="text-xs text-slate-500">Tự động cập nhật khi bạn thêm, sửa, gộp phiếu hoặc đổi phương án xử lí điểm.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="exportBoardSummaryCsvBtn" type="button" class="rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100">Xuất CSV tổng hợp BGK</button>
             <button id="exportCsvBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Xuất Excel / CSV</button>
             <button id="exportJsonBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Sao lưu JSON</button>
-            <label class="cursor-pointer rounded-lg border border-brand-300 bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-800 hover:bg-brand-100">
-              Nạp JSON
+            <label class="cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              Nạp JSON (Thay thế)
               <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden">
             </label>
           </div>
@@ -484,9 +952,10 @@
         </div>
       </div>
 
+      <!-- Leaderboard Table -->
       <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <input id="searchInput" type="search" placeholder="Tìm tên dự án, mã nhóm, lớp..." class="w-full sm:w-72 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
+          <input id="searchInput" type="search" placeholder="Tìm tên dự án, mã nhóm, lớp, giám khảo..." class="w-full sm:w-80 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200">
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterFramework" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
               <option value="all">Tất cả chuẩn quốc tế</option>
@@ -503,22 +972,16 @@
               <option value="Đạt">Đạt</option>
               <option value="Cần cải thiện">Cần cải thiện</option>
             </select>
+            <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="filterFlagOnly" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+              Chỉ dự án cần hội chẩn
+            </label>
           </div>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
-                <th class="py-3 pr-3">Hạng</th>
-                <th class="py-3 pr-3">Mã / Nhóm</th>
-                <th class="py-3 pr-3">Tên dự án</th>
-                <th class="py-3 pr-3">Chuẩn áp dụng</th>
-                <th class="py-3 pr-3 text-right">Điểm</th>
-                <th class="py-3 pr-3">Xếp loại</th>
-                <th class="py-3 text-right">Thao tác</th>
-              </tr>
-            </thead>
+            <thead id="leaderboardHead"></thead>
             <tbody id="leaderboardBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
@@ -1138,6 +1601,21 @@
       </div>
     </section>
   </main>
+  <footer class="no-print editorial-footer mt-8 border-t border-[#ddd6ca] bg-white/75 backdrop-blur-sm">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-600">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-bold text-slate-900">STEM Scoring Studio International</span>
+        <span class="text-stone-300">|</span>
+        <span>Triết lý thiết kế: <strong class="text-stone-800">Academic Editorial Precision</strong> (60% nền Alabaster · 30% mực Obsidian · 10% nhấn Terracotta &amp; Vàng đồng)</span>
+      </div>
+      <div class="flex items-center gap-2 text-stone-500">
+        <span>Phông chữ: Be Vietnam Pro &amp; Playfair Display</span>
+        <span class="text-stone-300">·</span>
+        <span>Bảo toàn 100% dữ liệu &amp; chức năng</span>
+      </div>
+    </div>
+  </footer>
+
 
   <!-- PRINT-ONLY A4 EVALUATION SHEET -->
   <article id="printArea" class="print-only print-sheet bg-white text-slate-900 p-6">
@@ -1488,7 +1966,11 @@
       scores: {},
       notes: {},
       photos: [],
-      projects: []
+      projects: [],
+      boardMode: 'agg',
+      rankingMethod: 'raw_mean',
+      consensusLambda: 0,
+      tieBreaker: 'sd_asc'
     };
 
     let radarChartInstance = null;
@@ -1929,6 +2411,289 @@
       };
     }
 
+    const SYNC_STORAGE_KEY = 'stem_scoring_sync_cfg_v1';
+    let syncTimerId = null;
+    let syncCfg = {
+      endpoint: '',
+      room: 'STEM-TV-2026',
+      judgeName: '',
+      intervalSec: 0,
+      autoPush: true,
+      lastSyncAt: ''
+    };
+
+    const APPS_SCRIPT_CODE = `// STEM Scoring Studio — Multi-Device Sync Backend (Google Sheets)
+// Tự động tạo sheet "PhieuCham" và khóa ghi đồng thời (LockService)
+function getSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('PhieuCham');
+  if (!sh) {
+    sh = ss.insertSheet('PhieuCham');
+    sh.appendRow(['room', 'id', 'updatedAt', 'judgeName', 'groupCode', 'topicCode', 'projectName', 'frameworkId', 'total', 'grade', 'payloadJson']);
+  }
+  return sh;
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var room = String((e && e.parameter && e.parameter.room) || '').trim().toUpperCase();
+  var sh = getSheet_();
+  var rows = sh.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i < rows.length; i++) {
+    var rowRoom = String(rows[i][0] || '').trim().toUpperCase();
+    if (room && rowRoom !== room) continue;
+    try {
+      var obj = JSON.parse(rows[i][10]);
+      if (obj && obj.id) list.push(obj);
+    } catch (err) {}
+  }
+  return jsonOut_({ ok: true, room: room, count: list.length, projects: list });
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var room = String(body.room || 'DEFAULT').trim().toUpperCase();
+    var items = Array.isArray(body.projects) ? body.projects : (body.project ? [body.project] : []);
+    var sh = getSheet_();
+    var data = sh.getDataRange().getValues();
+    var indexMap = {};
+    for (var i = 1; i < data.length; i++) {
+      var key = String(data[i][0] || '').trim().toUpperCase() + '::' + String(data[i][1] || '');
+      indexMap[key] = i + 1; // 1-based sheet row
+    }
+    var nowIso = new Date().toISOString();
+    var saved = 0;
+    items.forEach(function(p) {
+      if (!p || !p.id) return;
+      // Copy without oversized photos (> 40k chars) to stay within Google Sheets 50k cell limit
+      var safeCopy = JSON.parse(JSON.stringify(p));
+      if (safeCopy.photos && JSON.stringify(safeCopy.photos).length > 35000) {
+        safeCopy.photos = [];
+        safeCopy.photosOmittedOnSync = true;
+      }
+      safeCopy.syncedAt = nowIso;
+      var payloadStr = JSON.stringify(safeCopy);
+      var rowVals = [room, String(p.id), nowIso, String(p.judgeName || ''), String(p.groupCode || ''), String(p.topicCode || ''), String(p.projectName || ''), String(p.frameworkId || ''), Number(p.total) || 0, String(p.grade || ''), payloadStr];
+      var key = room + '::' + String(p.id);
+      if (indexMap[key]) {
+        sh.getRange(indexMap[key], 1, 1, rowVals.length).setValues([rowVals]);
+      } else {
+        sh.appendRow(rowVals);
+        indexMap[key] = sh.getLastRow();
+      }
+      saved++;
+    });
+    return jsonOut_({ ok: true, room: room, saved: saved, updatedAt: nowIso });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            syncCfg = { ...syncCfg, ...parsed };
+          }
+        }
+      } catch (e) {}
+
+      // Auto-connect if URL contains ?sync=...&room=...
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const uSync = params.get('sync');
+        const uRoom = params.get('room');
+        if (uSync && uSync.startsWith('https://')) {
+          syncCfg.endpoint = uSync.trim();
+          if (uRoom) syncCfg.room = uRoom.trim().toUpperCase();
+          syncCfg.autoPush = true;
+          saveSyncConfig();
+        }
+      } catch (e) {}
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(syncCfg));
+      } catch (e) {}
+    }
+
+    function setSyncFeedback(msg, isError = false) {
+      const box = document.getElementById('syncModalFeedback');
+      if (!box) return;
+      box.className = `rounded-xl border px-3.5 py-2.5 text-xs ${isError ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function updateSyncStatusUI(stateLabel = '') {
+      const connected = Boolean(syncCfg.endpoint && syncCfg.room);
+      const hDot = document.getElementById('headerSyncDot');
+      const hTxt = document.getElementById('headerSyncText');
+      const sDot = document.getElementById('syncStatusDot');
+      const sTitle = document.getElementById('syncStatusTitle');
+      const sSub = document.getElementById('syncStatusSub');
+      const syncNowBtn = document.getElementById('syncNowBtn');
+      const inviteBtn = document.getElementById('copyInviteLinkBtn');
+
+      if (connected) {
+        if (hDot) hDot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+        if (hTxt) hTxt.textContent = `BGK Live: ${syncCfg.room}`;
+        if (sDot) sDot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500';
+        if (sTitle) sTitle.textContent = `Đang kết nối phòng chấm trực tuyến: ${syncCfg.room}${stateLabel ? ' · ' + stateLabel : ''}`;
+        if (sSub) {
+          const last = syncCfg.lastSyncAt ? `Lần đồng bộ gần nhất: ${syncCfg.lastSyncAt}` : 'Sẵn sàng kéo và gửi phiếu chấm giữa các thiết bị.';
+          const autoTxt = syncCfg.intervalSec > 0 ? ` · Tự làm mới mỗi ${syncCfg.intervalSec}s` : '';
+          sSub.textContent = last + autoTxt;
+        }
+        if (syncNowBtn) syncNowBtn.classList.remove('hidden');
+        if (inviteBtn) inviteBtn.classList.remove('hidden');
+      } else {
+        if (hDot) hDot.className = 'h-2 w-2 rounded-full bg-slate-300';
+        if (hTxt) hTxt.textContent = 'Đồng bộ BGK: Cục bộ';
+        if (sDot) sDot.className = 'h-2.5 w-2.5 shrink-0 rounded-full bg-slate-400';
+        if (sTitle) sTitle.textContent = 'Chế độ cục bộ (chưa bật đồng bộ đa thiết bị)';
+        if (sSub) sSub.textContent = 'Kết nối Google Sheet + Apps Script miễn phí để nhiều giám khảo chấm cùng lúc trên nhiều máy và tự gom về một chỗ.';
+        if (syncNowBtn) syncNowBtn.classList.add('hidden');
+        if (inviteBtn) inviteBtn.classList.add('hidden');
+      }
+    }
+
+    function restartSyncTimer() {
+      if (syncTimerId) { clearInterval(syncTimerId); syncTimerId = null; }
+      if (syncCfg.endpoint && syncCfg.room && syncCfg.intervalSec > 0) {
+        syncTimerId = setInterval(() => {
+          pullFromCloud(true);
+        }, syncCfg.intervalSec * 1000);
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!syncCfg.endpoint || !syncCfg.room) {
+        if (!silent) showToast('Vui lòng cấu hình URL Web App & Mã phòng trước.');
+        return;
+      }
+      try {
+        if (!silent) updateSyncStatusUI('đang đồng bộ...');
+        const sep = syncCfg.endpoint.includes('?') ? '&' : '?';
+        const url = `${syncCfg.endpoint}${sep}room=${encodeURIComponent(syncCfg.room)}&t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Phản hồi không hợp lệ');
+        const incoming = Array.isArray(data.projects) ? data.projects : [];
+        let added = 0;
+        let updated = 0;
+        incoming.forEach(item => {
+          if (!item || !item.id) return;
+          const idx = state.projects.findIndex(p => p.id === item.id);
+          if (idx >= 0) {
+            // Keep local Base64 photos if cloud copy omitted them
+            if (item.photosOmittedOnSync && state.projects[idx].photos && state.projects[idx].photos.length) {
+              item.photos = state.projects[idx].photos;
+            }
+            state.projects[idx] = item;
+            updated++;
+          } else {
+            state.projects.push(item);
+            added++;
+          }
+        });
+        syncCfg.lastSyncAt = new Date().toLocaleTimeString('vi-VN');
+        saveSyncConfig();
+        saveProjectsToStorage();
+        renderLeaderboard();
+        updateSyncStatusUI();
+        if (!silent) {
+          showToast(`Đồng bộ xong phòng ${syncCfg.room}: nhận ${incoming.length} phiếu (+${added} mới, ${updated} cập nhật).`);
+          setSyncFeedback(`Đã đồng bộ thành công: ${incoming.length} phiếu từ phòng ${syncCfg.room} (+${added} mới, ${updated} cập nhật).`, false);
+        }
+      } catch (err) {
+        updateSyncStatusUI('lỗi kết nối');
+        if (!silent) {
+          showToast('Không thể kết nối máy chủ đồng bộ. Kiểm tra URL /exec và quyền "Bất kỳ ai".');
+          setSyncFeedback(`Lỗi kết nối: ${err.message || err}. Hãy đảm bảo Web App Apps Script đã triển khai ở chế độ "Ai có quyền truy cập: Bất kỳ ai".`, true);
+        }
+      }
+    }
+
+    async function pushProjectsToCloud(projectsArray, silent = false) {
+      if (!syncCfg.endpoint || !syncCfg.room || !projectsArray || !projectsArray.length) return;
+      try {
+        const res = await fetch(syncCfg.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ room: syncCfg.room, projects: projectsArray })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Gửi thất bại');
+        syncCfg.lastSyncAt = new Date().toLocaleTimeString('vi-VN');
+        saveSyncConfig();
+        updateSyncStatusUI();
+        if (!silent) {
+          showToast(`Đã gửi ${data.saved} phiếu lên phòng ${syncCfg.room}.`);
+          setSyncFeedback(`Đã gửi thành công ${data.saved} phiếu chấm lên phòng ${syncCfg.room}.`, false);
+        }
+      } catch (err) {
+        updateSyncStatusUI('chờ đồng bộ');
+        if (!silent) {
+          showToast('Chưa gửi được lên đám mây — phiếu vẫn đã lưu an toàn trên máy này.');
+          setSyncFeedback(`Lỗi gửi dữ liệu: ${err.message || err}.`, true);
+        }
+      }
+    }
+
+    function copyInviteLink() {
+      if (!syncCfg.endpoint || !syncCfg.room) {
+        showToast('Hãy cấu hình URL Web App & Mã phòng trước.');
+        return;
+      }
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const invite = `${baseUrl}?sync=${encodeURIComponent(syncCfg.endpoint)}&room=${encodeURIComponent(syncCfg.room)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(invite).then(() => {
+          showToast('Đã sao chép link mời BGK! Gửi vào nhóm Zalo để các giám khảo cùng chấm.');
+          setSyncFeedback(`Đã sao chép link mời BGK cho phòng ${syncCfg.room}.`, false);
+        }).catch(() => {
+          setSyncFeedback(`Link mời BGK: ${invite}`, false);
+        });
+      } else {
+        setSyncFeedback(`Link mời BGK: ${invite}`, false);
+      }
+    }
+
+    function openCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      if (!modal) return;
+      document.getElementById('syncEndpointInput').value = syncCfg.endpoint || '';
+      document.getElementById('syncRoomInput').value = syncCfg.room || 'STEM-TV-2026';
+      document.getElementById('syncJudgeDefaultInput').value = syncCfg.judgeName || '';
+      document.getElementById('syncIntervalSelect').value = String(syncCfg.intervalSec || 0);
+      document.getElementById('syncAutoPushCheck').checked = syncCfg.autoPush !== false;
+      const pre = document.getElementById('appsScriptCodePreview');
+      if (pre) pre.textContent = APPS_SCRIPT_CODE;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloudSyncModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function saveCurrentProject() {
       const proj = collectCurrentProject();
       if (!document.getElementById('projectName').value.trim()) {
@@ -1948,6 +2713,9 @@
       document.getElementById('editingBadge').classList.remove('hidden');
       saveProjectsToStorage();
       renderLeaderboard();
+      if (syncCfg.endpoint && syncCfg.room && syncCfg.autoPush) {
+        pushProjectsToCloud([proj], false);
+      }
     }
 
     function loadProjectIntoForm(id) {
@@ -2071,38 +2839,555 @@
       showToast(`Đã xuất file ${filename}`);
     }
 
+    const RANKING_METHODS = {
+      raw_mean: {
+        name: 'Trung bình cộng thô (Raw Mean)',
+        short: 'TB gốc',
+        formula: 'x̄ = (1 / k) · Σ sᵢ',
+        desc: 'Lấy trung bình số học của tất cả phiếu giám khảo chấm cùng một dự án. Dễ kiểm tra và minh bạch nhất khi mọi giám khảo cùng chấm trên một chuẩn và độ rộng thang điểm tương đồng.'
+      },
+      trimmed_mean: {
+        name: 'Trung bình bỏ cực trị (Olympic Trimmed Mean)',
+        short: 'Bỏ cực trị',
+        formula: 'Với k ≥ 3: bỏ 1 điểm cao nhất & 1 điểm thấp nhất rồi lấy TB',
+        desc: 'Áp dụng nguyên lý loại nhiễu ngoại lai (outlier) của các kỳ thi Olympic và chấm nghệ thuật. Khi một giám khảo chấm lệch bất thường so với hội đồng, điểm cực trị sẽ không kéo méo thứ hạng chung.'
+      },
+      median: {
+        name: 'Trung vị (Median)',
+        short: 'Trung vị',
+        formula: 'Giá trị ở giữa khi sắp xếp điểm giám khảo tăng dần',
+        desc: 'Thước đo xu hướng trung tâm kháng nhiễu mạnh nhất (breakdown point 50%). Phù hợp khi số giám khảo ít nhưng có khả năng xuất hiện điểm chấm quá cao hoặc quá thấp.'
+      },
+      zscore: {
+        name: 'Chuẩn hóa Z-score theo giám khảo (Chuẩn ISEF)',
+        short: 'Z-score',
+        formula: 'zᵢⱼ = (sᵢⱼ − μⱼ) / σⱼ → S′ᵢⱼ = μ_chung + σ_chung · zᵢⱼ',
+        desc: 'Khử thiên lệch "giám khảo chấm dễ vs. chấm khắt khe" (Inter-rater leniency/severity bias) theo phương pháp của hội đồng liên tiểu ban Regeneron ISEF. Nếu một giám khảo chỉ chấm 1 bài (hoặc σⱼ = 0), giữ nguyên điểm gốc.'
+      }
+    };
+
+    function getProjectGroupKey(p) {
+      const g = String(p.groupCode || '').trim().toUpperCase().replace(/\s+/g, '');
+      const t = String(p.topicCode || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (g && t) return `${g}::${t}`;
+      if (t) return `TOPIC::${t}`;
+      return `NAME::${slugifyAscii(p.projectName || p.id)}`;
+    }
+
+    function calcMean(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((s, v) => s + v, 0) / arr.length;
+    }
+
+    function calcStdDev(arr, sample = false) {
+      if (arr.length <= 1) return 0;
+      const m = calcMean(arr);
+      const denom = sample ? (arr.length - 1) : arr.length;
+      return Math.sqrt(arr.reduce((s, v) => s + Math.pow(v - m, 2), 0) / denom);
+    }
+
+    function calcMedian(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
+    }
+
+    function calcTrimmedMean(arr) {
+      if (arr.length < 3) return calcMean(arr);
+      const s = [...arr].sort((a, b) => a - b);
+      return calcMean(s.slice(1, -1));
+    }
+
+    function computeAggregatedBoard(projects, method, lambdaVal, tieBreaker) {
+      // 1. Global & per-judge stats for Z-score normalization
+      const allTotals = projects.map(p => Number(p.total) || 0);
+      const globalMean = calcMean(allTotals);
+      const globalSd = calcStdDev(allTotals, false);
+
+      const judgeMap = new Map();
+      projects.forEach(p => {
+        const jName = String(p.judgeName || 'Chưa ghi tên GK').trim();
+        if (!judgeMap.has(jName)) judgeMap.set(jName, []);
+        judgeMap.get(jName).push(Number(p.total) || 0);
+      });
+      const judgeStats = new Map();
+      judgeMap.forEach((vals, jName) => {
+        judgeStats.set(jName, {
+          n: vals.length,
+          mean: calcMean(vals),
+          sd: calcStdDev(vals, false)
+        });
+      });
+
+      // Helper to compute Z-normalized score for a single judge sheet
+      const sheetZScore = (p) => {
+        const raw = Number(p.total) || 0;
+        const jName = String(p.judgeName || 'Chưa ghi tên GK').trim();
+        const st = judgeStats.get(jName);
+        if (!st || st.n < 2 || st.sd < 0.0001 || globalSd < 0.0001) {
+          return { val: raw, normalized: false, z: 0 };
+        }
+        const z = (raw - st.mean) / st.sd;
+        const scaled = Math.max(0, Math.min(100, globalMean + globalSd * z));
+        return { val: scaled, normalized: true, z };
+      };
+
+      // 2. Group sheets by project identity
+      const groups = new Map();
+      projects.forEach(p => {
+        const key = getProjectGroupKey(p);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(p);
+      });
+
+      const items = [];
+      groups.forEach((sheets, key) => {
+        const sortedSheets = [...sheets].sort((a, b) => String(b.scoreDate || '').localeCompare(String(a.scoreDate || '')));
+        const rep = sortedSheets[0];
+        const rawArr = sheets.map(s => Number(s.total) || 0);
+        const zInfos = sheets.map(s => sheetZScore(s));
+        const zArr = zInfos.map(z => z.val);
+
+        const rawMean = calcMean(rawArr);
+        const trimmedMean = calcTrimmedMean(rawArr);
+        const medianVal = calcMedian(rawArr);
+        const zMean = calcMean(zArr);
+        const sd = calcStdDev(rawArr, true);
+        const minScore = Math.min(...rawArr);
+        const maxScore = Math.max(...rawArr);
+        const range = maxScore - minScore;
+        const cv = rawMean > 0 ? (sd / rawMean) * 100 : 0;
+        const needsModeration = sheets.length >= 2 && (range >= 12 || sd >= 8);
+        const uniqueJudges = [...new Set(sheets.map(s => String(s.judgeName || 'Chưa ghi tên GK').trim()))];
+        const uniqueFrameworks = [...new Set(sheets.map(s => s.frameworkId || 'isef'))];
+        const anyZNormalized = zInfos.some(z => z.normalized);
+
+        let baseScore = rawMean;
+        if (method === 'trimmed_mean') baseScore = trimmedMean;
+        if (method === 'median') baseScore = medianVal;
+        if (method === 'zscore') baseScore = zMean;
+
+        const penalty = lambdaVal * sd;
+        const finalScore = Math.max(0, Math.min(100, baseScore - penalty));
+        const delta = finalScore - rawMean;
+        const latestDate = sortedSheets[0].scoreDate || '';
+
+        const sheetDetails = sheets.map((s, idx) => ({
+          sheet: s,
+          raw: Number(s.total) || 0,
+          zScaled: zInfos[idx].val,
+          zNormalized: zInfos[idx].normalized,
+          zValue: zInfos[idx].z
+        })).sort((a, b) => b.raw - a.raw);
+
+        items.push({
+          key,
+          rep,
+          sheets,
+          sheetDetails,
+          n: sheets.length,
+          uniqueJudges,
+          uniqueFrameworks,
+          rawMean,
+          trimmedMean,
+          medianVal,
+          zMean,
+          anyZNormalized,
+          baseScore,
+          penalty,
+          finalScore,
+          delta,
+          sd,
+          cv,
+          minScore,
+          maxScore,
+          range,
+          needsModeration,
+          latestDate,
+          grade: getGrade(finalScore).label
+        });
+      });
+
+      // 3. Sort with scientific tie-breaker
+      items.sort((a, b) => {
+        if (Math.abs(b.finalScore - a.finalScore) > 0.001) return b.finalScore - a.finalScore;
+        if (tieBreaker === 'sd_asc' && Math.abs(a.sd - b.sd) > 0.001) return a.sd - b.sd;
+        if (tieBreaker === 'min_desc' && Math.abs(b.minScore - a.minScore) > 0.001) return b.minScore - a.minScore;
+        if (tieBreaker === 'latest_date' && b.latestDate !== a.latestDate) return b.latestDate.localeCompare(a.latestDate);
+        return b.rawMean - a.rawMean;
+      });
+
+      // 4. Attach per-item scientific rationale strings (citing exact rank margins & tie-breakers)
+      items.forEach((item, idx) => {
+        item.rank = idx + 1;
+        const parts = [];
+        const methodShort = RANKING_METHODS[method]?.short || method;
+        parts.push(`${methodShort} từ ${item.n} phiếu`);
+        if (method === 'trimmed_mean' && item.n < 3) parts.push('chưa đủ 3 GK → giữ TB');
+        if (method === 'zscore' && !item.anyZNormalized) parts.push('GK chỉ có 1 bài → giữ gốc');
+        if (item.penalty > 0.01) parts.push(`trừ lệch −${item.penalty.toFixed(1)}đ`);
+        if (item.n >= 2) {
+          if (item.sd < 3) parts.push(`SD=${item.sd.toFixed(1)} (đồng thuận cao)`);
+          else if (item.needsModeration) parts.push(`SD=${item.sd.toFixed(1)}, biên độ ${item.range.toFixed(1)}đ (nên hội chẩn)`);
+          else parts.push(`SD=${item.sd.toFixed(1)}`);
+        }
+        const prev = items[idx - 1];
+        const next = items[idx + 1];
+        if (prev && Math.abs(prev.finalScore - item.finalScore) <= 0.001) {
+          const tbLabel = tieBreaker === 'sd_asc' ? 'SD thấp hơn' : (tieBreaker === 'min_desc' ? 'điểm sàn cao hơn' : 'cập nhật mới hơn');
+          parts.push(`đồng điểm #${idx}, xếp sau do ${tbLabel}`);
+        } else if (next && Math.abs(item.finalScore - next.finalScore) <= 0.001) {
+          const tbLabel = tieBreaker === 'sd_asc' ? 'SD thấp hơn' : (tieBreaker === 'min_desc' ? 'điểm sàn cao hơn' : 'cập nhật mới hơn');
+          parts.push(`đồng điểm #${idx + 2}, ưu tiên do ${tbLabel}`);
+        } else if (next) {
+          parts.push(`hơn hạng #${idx + 2} +${(item.finalScore - next.finalScore).toFixed(1)}đ`);
+        }
+        item.rationaleShort = parts.join(' · ');
+      });
+
+      const multiJudgeItems = items.filter(x => x.n >= 2);
+      const meanWithinSd = multiJudgeItems.length ? calcMean(multiJudgeItems.map(x => x.sd)) : null;
+      const flaggedCount = items.filter(x => x.needsModeration).length;
+
+      return {
+        items,
+        totalSheets: projects.length,
+        uniqueJudgeCount: judgeMap.size,
+        meanWithinSd,
+        flaggedCount,
+        globalMean,
+        globalSd
+      };
+    }
+
+    function renderMethodRationale() {
+      const box = document.getElementById('methodRationaleBox');
+      if (!box) return;
+      const m = RANKING_METHODS[state.rankingMethod] || RANKING_METHODS.raw_mean;
+      const lam = Number(state.consensusLambda) || 0;
+      const tbText = state.tieBreaker === 'sd_asc'
+        ? 'ưu tiên dự án có độ lệch chuẩn (SD) thấp hơn (tức mức độ đồng thuận giữa các giám khảo cao hơn)'
+        : state.tieBreaker === 'min_desc'
+          ? 'ưu tiên dự án có điểm thấp nhất (Min) cao hơn (tránh dự án bị điểm liệt từ một giám khảo)'
+          : 'ưu tiên phiếu chấm được cập nhật gần nhất';
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span class="font-bold text-slate-900">Căn cứ khoa học: ${escapeHtml(m.name)}</span>
+          <span class="rounded-md bg-white border border-amber-300 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-900">${escapeHtml(m.formula)}${lam > 0 ? ` − ${lam}·SD` : ''}</span>
+        </div>
+        <p>${escapeHtml(m.desc)}</p>
+        <p class="mt-1 text-[11px] text-slate-600"><strong>Khi đồng điểm:</strong> ${escapeHtml(tbText)}. <strong>Ngưỡng cảnh báo hội chẩn:</strong> Biên độ (Max − Min) ≥ 12đ hoặc SD ≥ 8đ khi có ≥ 2 phiếu BGK.</p>
+      `;
+    }
+
+    function openProjectAuditModal(item) {
+      const modal = document.getElementById('projectAuditModal');
+      if (!modal || !item) return;
+      const p = item.rep;
+      document.getElementById('auditModalTitle').textContent = `Hạng #${item.rank} · ${p.projectName}`;
+      document.getElementById('auditModalSub').textContent = `Nhóm ${p.groupCode || '—'} · Mã ${p.topicCode || '—'} · ${p.category || '—'} · ${item.n} phiếu giám khảo`;
+
+      const g = getGrade(item.finalScore);
+      const alertHtml = item.needsModeration
+        ? `<div class="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+            <strong>Cảnh báo độ lệch chấm cao (cần hội chẩn lại):</strong> Giữa các giám khảo có biên độ chênh lệch <strong>${item.range.toFixed(1)}đ</strong> (Min ${item.minScore.toFixed(1)}đ – Max ${item.maxScore.toFixed(1)}đ, SD = <strong>${item.sd.toFixed(2)}</strong>). Hội đồng nên xem lại minh chứng và thảo luận thống nhất trước khi công bố giải chính thức.
+          </div>`
+        : `<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+            <strong>Trạng thái tin cậy:</strong> ${item.n >= 2 ? `Độ lệch chuẩn SD = ${item.sd.toFixed(2)} (biên độ ${item.range.toFixed(1)}đ), nằm trong ngưỡng đồng thuận chấp nhận được.` : 'Dự án hiện mới có 1 phiếu chấm — khuyến nghị bổ sung thêm ≥ 2 giám khảo để áp dụng đầy đủ chuẩn hóa & kiểm định độ tin cậy.'}
+          </div>`;
+
+      const compareRows = [
+        { k: 'raw_mean', label: '1. Trung bình cộng thô (x̄)', val: item.rawMean, note: 'Trung bình số học toàn bộ phiếu.' },
+        { k: 'trimmed_mean', label: '2. Bỏ cực trị (Olympic Trimmed)', val: item.trimmedMean, note: item.n >= 3 ? 'Đã loại 1 điểm cao nhất & 1 điểm thấp nhất.' : 'Chưa đủ 3 phiếu → bằng trung bình thô.' },
+        { k: 'median', label: '3. Trung vị (Median)', val: item.medianVal, note: 'Kháng nhiễu ngoại lai khi điểm phân tán.' },
+        { k: 'zscore', label: '4. Chuẩn hóa Z-score (ISEF)', val: item.zMean, note: item.anyZNormalized ? 'Đã quy đổi theo độ chặt/lỏng của từng giám khảo.' : 'Các giám khảo chỉ có 1 bài chấm → giữ điểm gốc.' }
+      ].map(r => {
+        const active = r.k === state.rankingMethod;
+        return `
+          <tr class="${active ? 'bg-amber-50/80 font-bold' : ''}">
+            <td class="px-3 py-2">${escapeHtml(r.label)} ${active ? '<span class="ml-1 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-amber-300">Đang chọn</span>' : ''}</td>
+            <td class="px-3 py-2 text-right tabular-nums text-brand-700 font-bold">${r.val.toFixed(2)}</td>
+            <td class="px-3 py-2 text-xs text-slate-600">${escapeHtml(r.note)}</td>
+          </tr>`;
+      }).join('');
+
+      const sheetRows = item.sheetDetails.map(d => {
+        const s = d.sheet;
+        const fw = FRAMEWORKS[s.frameworkId] || FRAMEWORKS.isef;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5">
+              <div class="font-semibold text-slate-900">${escapeHtml(s.judgeName || 'Chưa ghi tên GK')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(fw.shortName)} · ${escapeHtml(s.scoreDate || '—')}</div>
+            </td>
+            <td class="px-3 py-2.5 text-right font-bold tabular-nums">${d.raw.toFixed(1)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-xs text-slate-600">${d.zNormalized ? `${d.zScaled.toFixed(1)} <span class="text-[10px] text-slate-400">(z=${d.zValue >= 0 ? '+' : ''}${d.zValue.toFixed(2)})</span>` : '<span class="text-slate-400">Giữ gốc</span>'}</td>
+            <td class="px-3 py-2.5 text-xs text-slate-700 max-w-xs">${escapeHtml(s.overallComment || 'Không có nhận xét chung.')}</td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-audit-edit="${s.id}" class="rounded border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Mở / Sửa</button>
+              <button type="button" data-audit-del="${s.id}" class="rounded border border-red-200 px-2 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50">Xóa</button>
+            </td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('auditModalBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-slate-900 text-white p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Điểm đề xuất</p>
+            <p class="text-2xl font-extrabold tabular-nums mt-0.5">${item.finalScore.toFixed(1)}</p>
+            <p class="text-[11px] text-slate-300">${escapeHtml(g.label)}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Điểm TB gốc</p>
+            <p class="text-2xl font-extrabold tabular-nums text-slate-900 mt-0.5">${item.rawMean.toFixed(1)}</p>
+            <p class="text-[11px] text-slate-500">Chênh xử lí: ${item.delta >= 0 ? '+' : ''}${item.delta.toFixed(1)}đ</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Độ lệch (SD)</p>
+            <p class="text-2xl font-extrabold tabular-nums text-slate-900 mt-0.5">${item.n >= 2 ? item.sd.toFixed(2) : '—'}</p>
+            <p class="text-[11px] text-slate-500">CV: ${item.n >= 2 ? item.cv.toFixed(1) + '%' : '—'}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <p class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Biên độ Min–Max</p>
+            <p class="text-lg font-extrabold tabular-nums text-slate-900 mt-1">${item.minScore.toFixed(1)} – ${item.maxScore.toFixed(1)}</p>
+            <p class="text-[11px] text-slate-500">Range = ${item.range.toFixed(1)}đ</p>
+          </div>
+        </div>
+        ${alertHtml}
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Diễn giải căn cứ xếp hạng</h4>
+          <p class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-800 leading-relaxed">${escapeHtml(item.rationaleShort)}.</p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">So sánh 4 phương án xử lí cho dự án này</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr><th class="px-3 py-2">Phương án</th><th class="px-3 py-2 text-right">Điểm</th><th class="px-3 py-2">Ghi chú khoa học</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${compareRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Chi tiết toàn bộ phiếu chấm của Ban Giám khảo (${item.n} phiếu)</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr><th class="px-3 py-2">Giám khảo / Chuẩn</th><th class="px-3 py-2 text-right">Gốc</th><th class="px-3 py-2 text-right">Z-score</th><th class="px-3 py-2">Nhận xét</th><th class="px-3 py-2 text-right">Thao tác</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${sheetRows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('auditModalBody').querySelectorAll('[data-audit-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeProjectAuditModal();
+          loadProjectIntoForm(btn.dataset.auditEdit);
+        });
+      });
+      document.getElementById('auditModalBody').querySelectorAll('[data-audit-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = state.projects.find(x => x.id === btn.dataset.auditDel);
+          if (!target) return;
+          openConfirm('Xóa phiếu chấm này?', `Xóa phiếu của giám khảo "${target.judgeName || 'Chưa ghi tên'}" cho dự án "${target.projectName}"?`, () => {
+            state.projects = state.projects.filter(x => x.id !== target.id);
+            if (state.editingId === target.id) state.editingId = null;
+            saveProjectsToStorage();
+            closeProjectAuditModal();
+            renderLeaderboard();
+            showToast('Đã xóa phiếu chấm.');
+          });
+        });
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProjectAuditModal() {
+      const modal = document.getElementById('projectAuditModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function renderLeaderboard() {
       document.getElementById('navCount').textContent = state.projects.length;
-      const total = state.projects.length;
-      const avg = total ? (state.projects.reduce((s, p) => s + (p.total || 0), 0) / total) : 0;
-      const exc = state.projects.filter(p => p.grade === 'Xuất sắc').length;
-      const good = state.projects.filter(p => p.grade === 'Tốt / Khá').length;
-      const pass = state.projects.filter(p => p.grade === 'Đạt').length;
-      const fail = state.projects.filter(p => p.grade === 'Cần cải thiện').length;
+      renderMethodRationale();
 
-      document.getElementById('statTotal').textContent = total;
-      document.getElementById('statAvg').textContent = avg.toFixed(1);
-      document.getElementById('statExc').textContent = exc;
-      document.getElementById('statGood').textContent = good;
-      document.getElementById('statPass').textContent = pass;
-      document.getElementById('statFail').textContent = fail;
+      // Sync mode toggle buttons styling
+      const aggBtn = document.getElementById('boardModeAggBtn');
+      const rawBtn = document.getElementById('boardModeRawBtn');
+      if (aggBtn && rawBtn) {
+        if (state.boardMode === 'agg') {
+          aggBtn.className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition';
+          rawBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        } else {
+          rawBtn.className = 'rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition';
+          aggBtn.className = 'rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        }
+      }
+
+      const agg = computeAggregatedBoard(
+        state.projects,
+        state.rankingMethod,
+        Number(state.consensusLambda) || 0,
+        state.tieBreaker
+      );
+
+      // Update council reliability KPI strip
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('aggProjCount', agg.items.length);
+      setTxt('aggSheetCount', agg.totalSheets);
+      setTxt('aggJudgeCount', agg.uniqueJudgeCount);
+      setTxt('aggMeanSd', agg.meanWithinSd !== null ? agg.meanWithinSd.toFixed(2) : '—');
+      setTxt('aggFlagCount', agg.flaggedCount);
+
+      // Update main KPI row based on active mode
+      const metricList = state.boardMode === 'agg'
+        ? agg.items.map(x => ({ score: x.finalScore, grade: x.grade }))
+        : state.projects.map(p => ({ score: p.total || 0, grade: p.grade }));
+
+      const total = metricList.length;
+      const avg = total ? (metricList.reduce((s, p) => s + p.score, 0) / total) : 0;
+      const exc = metricList.filter(p => p.grade === 'Xuất sắc').length;
+      const good = metricList.filter(p => p.grade === 'Tốt / Khá').length;
+      const pass = metricList.filter(p => p.grade === 'Đạt').length;
+      const fail = metricList.filter(p => p.grade === 'Cần cải thiện').length;
+
+      setTxt('statTotal', total);
+      setTxt('statAvg', avg.toFixed(1));
+      setTxt('statExc', exc);
+      setTxt('statGood', good);
+      setTxt('statPass', pass);
+      setTxt('statFail', fail);
 
       updateDistChart([exc, good, pass, fail]);
 
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const fwFilter = document.getElementById('filterFramework').value;
       const gradeFilter = document.getElementById('filterGrade').value;
+      const flagOnlyEl = document.getElementById('filterFlagOnly');
+      const flagOnly = flagOnlyEl ? flagOnlyEl.checked : false;
+
+      const thead = document.getElementById('leaderboardHead');
+      const body = document.getElementById('leaderboardBody');
+
+      if (state.boardMode === 'agg') {
+        if (thead) {
+          thead.innerHTML = `
+            <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3 pr-3">Hạng</th>
+              <th class="py-3 pr-3">Nhóm / Mã</th>
+              <th class="py-3 pr-3">Dự án &amp; Phiếu BGK</th>
+              <th class="py-3 pr-3 text-right">TB gốc</th>
+              <th class="py-3 pr-3 text-right">Điểm xử lí</th>
+              <th class="py-3 pr-3">Độ ổn định</th>
+              <th class="py-3 pr-3">Căn cứ khoa học</th>
+              <th class="py-3 text-right">Chi tiết</th>
+            </tr>`;
+        }
+
+        const filtered = agg.items.filter(item => {
+          const p = item.rep;
+          const matchFw = fwFilter === 'all' || item.uniqueFrameworks.includes(fwFilter);
+          const matchGrade = gradeFilter === 'all' || item.grade === gradeFilter;
+          const matchFlag = !flagOnly || item.needsModeration;
+          const haystack = [p.projectName, p.groupCode, p.className, p.topicCode, ...item.uniqueJudges];
+          const matchQ = !query || haystack.some(x => String(x || '').toLowerCase().includes(query));
+          return matchFw && matchGrade && matchFlag && matchQ;
+        });
+
+        if (filtered.length === 0) {
+          body.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">Không có dự án nào khớp bộ lọc hiện tại.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = filtered.map(item => {
+          const p = item.rep;
+          const g = getGrade(item.finalScore);
+          const rankBadge = item.rank === 1
+            ? 'bg-amber-100 text-amber-900 border-amber-300'
+            : item.rank === 2
+              ? 'bg-slate-200 text-slate-800 border-slate-300'
+              : item.rank === 3
+                ? 'bg-orange-100 text-orange-900 border-orange-300'
+                : 'bg-white text-slate-700 border-slate-200';
+          const deltaStr = Math.abs(item.delta) < 0.05
+            ? '<span class="text-[10px] text-slate-400">±0.0</span>'
+            : `<span class="text-[10px] font-semibold ${item.delta > 0 ? 'text-emerald-700' : 'text-red-700'}">${item.delta > 0 ? '+' : ''}${item.delta.toFixed(1)}</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50 transition ${item.needsModeration ? 'bg-amber-50/40' : ''}">
+              <td class="py-3 pr-3 whitespace-nowrap">
+                <span class="inline-flex h-7 min-w-[2rem] items-center justify-center rounded-lg border px-1.5 text-xs font-extrabold tabular-nums ${rankBadge}">#${item.rank}</span>
+              </td>
+              <td class="py-3 pr-3 whitespace-nowrap">
+                <div class="font-bold text-slate-900">Nhóm ${escapeHtml(p.groupCode || '—')}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.className || '—')}</div>
+              </td>
+              <td class="py-3 pr-3 min-w-[210px]">
+                <div class="font-semibold text-slate-900">${escapeHtml(p.projectName)}</div>
+                <div class="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <span class="rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-700">${item.n} phiếu BGK</span>
+                  <span>${escapeHtml(p.category || '')}</span>
+                  ${item.needsModeration ? '<span class="rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 font-bold text-amber-900">⚠ Cần hội chẩn</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3 pr-3 text-right tabular-nums text-slate-700 font-semibold whitespace-nowrap">${item.rawMean.toFixed(1)}</td>
+              <td class="py-3 pr-3 text-right whitespace-nowrap">
+                <div class="font-extrabold text-brand-700 tabular-nums">${item.finalScore.toFixed(1)}</div>
+                <div>${deltaStr}</div>
+              </td>
+              <td class="py-3 pr-3 whitespace-nowrap text-xs">
+                ${item.n >= 2
+                  ? `<div class="font-semibold text-slate-800 tabular-nums">SD ${item.sd.toFixed(1)}</div><div class="text-[11px] text-slate-500 tabular-nums">${item.minScore.toFixed(1)}–${item.maxScore.toFixed(1)}</div>`
+                  : '<span class="text-[11px] text-slate-400">1 phiếu</span>'}
+                <span class="mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${g.cls}">${g.label}</span>
+              </td>
+              <td class="py-3 pr-3 text-[11px] text-slate-600 max-w-[240px] leading-snug">${escapeHtml(item.rationaleShort)}</td>
+              <td class="py-3 text-right whitespace-nowrap">
+                <button type="button" data-audit-key="${escapeHtml(item.key)}" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-900 hover:text-white transition">Xem căn cứ</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        body.querySelectorAll('[data-audit-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = agg.items.find(x => x.key === btn.dataset.auditKey);
+            if (target) openProjectAuditModal(target);
+          });
+        });
+        return;
+      }
+
+      // Raw per-sheet mode (100% preserved)
+      if (thead) {
+        thead.innerHTML = `
+          <tr class="border-b-2 border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <th class="py-3 pr-3">Hạng</th>
+            <th class="py-3 pr-3">Mã / Nhóm</th>
+            <th class="py-3 pr-3">Tên dự án</th>
+            <th class="py-3 pr-3">Chuẩn áp dụng</th>
+            <th class="py-3 pr-3 text-right">Điểm</th>
+            <th class="py-3 pr-3">Xếp loại</th>
+            <th class="py-3 text-right">Thao tác</th>
+          </tr>`;
+      }
 
       const filtered = [...state.projects]
         .filter(p => {
           const matchFw = fwFilter === 'all' || p.frameworkId === fwFilter;
           const matchGrade = gradeFilter === 'all' || p.grade === gradeFilter;
-          const matchQ = !query || [p.projectName, p.groupCode, p.className, p.topicCode].some(x => String(x || '').toLowerCase().includes(query));
+          const matchQ = !query || [p.projectName, p.groupCode, p.className, p.topicCode, p.judgeName].some(x => String(x || '').toLowerCase().includes(query));
           return matchFw && matchGrade && matchQ;
         })
         .sort((a, b) => (b.total || 0) - (a.total || 0));
 
-      const body = document.getElementById('leaderboardBody');
       if (filtered.length === 0) {
         body.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">Không có dự án nào khớp bộ lọc hiện tại.</td></tr>';
         return;
@@ -2120,7 +3405,7 @@
             </td>
             <td class="py-3 pr-3">
               <div class="font-semibold text-slate-900">${escapeHtml(p.projectName)}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(p.category || '')} · ${escapeHtml(p.scoreDate || '')}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(p.judgeName || '')} · ${escapeHtml(p.category || '')} · ${escapeHtml(p.scoreDate || '')}</div>
             </td>
             <td class="py-3 pr-3 text-xs font-medium text-slate-700 whitespace-nowrap">${fw.shortName}</td>
             <td class="py-3 pr-3 text-right font-extrabold text-brand-700 tabular-nums">${(p.total || 0).toFixed(1)}</td>
@@ -2149,6 +3434,174 @@
           });
         });
       });
+    }
+
+    function exportBoardSummaryCsv() {
+      const agg = computeAggregatedBoard(state.projects, state.rankingMethod, Number(state.consensusLambda) || 0, state.tieBreaker);
+      const headers = ['Hạng', 'Mã nhóm', 'Mã đề tài', 'Tên dự án', 'Số phiếu BGK', 'Giám khảo', 'Điểm TB gốc', 'Bỏ cực trị', 'Trung vị', 'Z-score', 'Điểm đề xuất', 'Chênh lệch Δ', 'SD', 'Min', 'Max', 'Range', 'Cần hội chẩn', 'Xếp loại', 'Căn cứ xếp hạng khoa học'];
+      const rows = agg.items.map(item => {
+        const p = item.rep;
+        return [
+          item.rank,
+          `Nhom${p.groupCode || ''}`,
+          p.topicCode || '',
+          `"${String(p.projectName || '').replace(/"/g, '""')}"`,
+          item.n,
+          `"${item.uniqueJudges.join('; ').replace(/"/g, '""')}"`,
+          item.rawMean.toFixed(2),
+          item.trimmedMean.toFixed(2),
+          item.medianVal.toFixed(2),
+          item.zMean.toFixed(2),
+          item.finalScore.toFixed(2),
+          item.delta.toFixed(2),
+          item.n >= 2 ? item.sd.toFixed(2) : '',
+          item.minScore.toFixed(1),
+          item.maxScore.toFixed(1),
+          item.range.toFixed(1),
+          item.needsModeration ? 'Có' : 'Không',
+          item.grade,
+          `"${item.rationaleShort.replace(/"/g, '""')}"`
+        ].join(',');
+      });
+      const csv = '\ufeff' + [headers.join(','), ...rows].join('\n');
+      downloadBlob(csv, 'text/csv;charset=utf-8', `${new Date().toISOString().slice(0, 10)}_STEM_TV_TongHopBGK_${state.rankingMethod}.csv`);
+      showToast('Đã xuất CSV tổng hợp khoa học của Ban Giám khảo.');
+    }
+
+    function printBoardReport() {
+      const agg = computeAggregatedBoard(state.projects, state.rankingMethod, Number(state.consensusLambda) || 0, state.tieBreaker);
+      const m = RANKING_METHODS[state.rankingMethod] || RANKING_METHODS.raw_mean;
+      const lam = Number(state.consensusLambda) || 0;
+      const rowsHtml = agg.items.map(item => {
+        const p = item.rep;
+        return `
+          <tr>
+            <td style="text-align:center;font-weight:700;">#${item.rank}</td>
+            <td><strong>Nhóm ${escapeHtml(p.groupCode || '—')}</strong><br><span style="color:#64748b;font-size:10px;">${escapeHtml(p.className || '')}</span></td>
+            <td><strong>${escapeHtml(p.projectName)}</strong><br><span style="color:#64748b;font-size:10px;">${item.n} phiếu (${escapeHtml(item.uniqueJudges.join(', '))})</span></td>
+            <td style="text-align:right;">${item.rawMean.toFixed(1)}</td>
+            <td style="text-align:right;font-weight:700;color:#c2410c;">${item.finalScore.toFixed(1)}</td>
+            <td style="text-align:center;font-size:10px;">${item.n >= 2 ? `SD ${item.sd.toFixed(1)}<br>${item.minScore.toFixed(1)}–${item.maxScore.toFixed(1)}` : '1 phiếu'}</td>
+            <td style="font-size:10px;line-height:1.35;">${escapeHtml(item.rationaleShort)}${item.needsModeration ? ' <strong>[Cần hội chẩn]</strong>' : ''}</td>
+          </tr>`;
+      }).join('');
+
+      const todayStr = new Date().toLocaleDateString('vi-VN');
+      const reportHtml = `
+        <div style="font-family:'Be Vietnam Pro',Arial,sans-serif;color:#111827;padding:8px 0;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#c2410c;">Hội đồng Ban Giám khảo STEM</div>
+              <h1 style="margin:2px 0 0;font-size:18px;font-weight:800;">BIÊN BẢN TỔNG HỢP &amp; ĐỀ XUẤT XẾP HẠNG DỰ ÁN</h1>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">Ngày lập: ${todayStr} · Phương án xử lí: <strong>${escapeHtml(m.name)}</strong> (${escapeHtml(m.formula)}${lam > 0 ? ` − ${lam}·SD` : ''})</div>
+            </div>
+            <div style="text-align:right;font-size:11px;line-height:1.5;">
+              <div><strong>${agg.items.length}</strong> dự án hợp nhất</div>
+              <div><strong>${agg.totalSheets}</strong> phiếu · <strong>${agg.uniqueJudgeCount}</strong> giám khảo</div>
+              <div>SD nội dự án TB: <strong>${agg.meanWithinSd !== null ? agg.meanWithinSd.toFixed(2) : '—'}</strong></div>
+            </div>
+          </div>
+          <p style="font-size:11px;background:#fff7ed;border:1px solid #fed7aa;padding:8px 10px;border-radius:6px;margin:0 0 12px;"><strong>Cơ sở khoa học:</strong> ${escapeHtml(m.desc)} Ngưỡng cảnh báo hội chẩn khi biên độ (Max − Min) ≥ 12đ hoặc SD ≥ 8đ.</p>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #cbd5e1;padding:6px;">Hạng</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Nhóm</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Tên dự án &amp; BGK</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">TB gốc</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;text-align:right;">Đề xuất</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">Độ ổn định</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;text-align:left;">Căn cứ xếp hạng khoa học</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;text-align:center;font-size:12px;">
+            <div><strong>THƯ KÝ HỘI ĐỒNG</strong><div style="color:#64748b;font-size:10px;margin-top:2px;">(Ký và ghi rõ họ tên)</div><div style="height:64px;"></div></div>
+            <div><strong>CHỦ TỊCH BAN GIÁM KHẢO</strong><div style="color:#64748b;font-size:10px;margin-top:2px;">(Ký và ghi rõ họ tên)</div><div style="height:64px;"></div></div>
+          </div>
+        </div>`;
+
+      if (typeof openPrintPopup === 'function') {
+        openPrintPopup('Biên bản Tổng hợp & Đề xuất Xếp hạng BGK', reportHtml, 'portrait');
+      } else {
+        showToast('Không thể mở cửa sổ in.');
+      }
+    }
+
+    function seedMultiJudgeDemoData() {
+      const demo = [
+        {
+          id: 'demo-gk2-p1', frameworkId: 'edp',
+          projectName: 'Mang nắng vào nhà — Ống dẫn sáng năng lượng mặt trời',
+          groupCode: '01', topicCode: 'MANGNANG', className: '7A1 — KHTN 7',
+          category: 'Vật lý & Năng lượng', judgeName: 'TS. Trần Minh Quân (GK 2)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-19', signDateMode: 'score',
+          scores: { edp_1: 13.5, edp_2: 14, edp_3: 13, edp_4: 17.5, edp_5: 17, edp_6: 13.5 },
+          notes: {}, overallComment: 'Nguyên mẫu gọn, số liệu đo lặp tốt, cần thêm bảng so sánh chi phí vật liệu.',
+          photos: [], total: 88.5, grade: 'Tốt / Khá'
+        },
+        {
+          id: 'demo-gk3-p1', frameworkId: 'edp',
+          projectName: 'Mang nắng vào nhà — Ống dẫn sáng năng lượng mặt trời',
+          groupCode: '01', topicCode: 'MANGNANG', className: '7A1 — KHTN 7',
+          category: 'Vật lý & Năng lượng', judgeName: 'Cô Nguyễn Lan Anh (GK 3)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-20', signDateMode: 'score',
+          scores: { edp_1: 14, edp_2: 14.5, edp_3: 14, edp_4: 19, edp_5: 18.5, edp_6: 14.5 },
+          notes: {}, overallComment: 'Học sinh trả lời phỏng vấn rất tự tin, làm chủ kiến thức quang học.',
+          photos: [], total: 94.5, grade: 'Xuất sắc'
+        },
+        {
+          id: 'demo-gk2-p2', frameworkId: 'isef',
+          projectName: 'Bộ lọc bụi mịn và khói AERO-SHIELD 27F cho căn hộ',
+          groupCode: '07', topicCode: 'AEROSHIELD27F', className: '9A2 — CLB STEM',
+          category: 'Hóa học & Vật liệu', judgeName: 'TS. Trần Minh Quân (GK 2)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-19', signDateMode: 'score',
+          scores: { isef_1: 8, isef_2: 11, isef_3: 13, isef_4: 16, isef_5: 25 },
+          notes: {}, overallComment: 'Cần bổ sung kiểm chứng lưu lượng khí thực tế trong phòng kín có diện tích chuẩn.',
+          photos: [], total: 73, grade: 'Đạt'
+        },
+        {
+          id: 'demo-gk3-p2', frameworkId: 'isef',
+          projectName: 'Bộ lọc bụi mịn và khói AERO-SHIELD 27F cho căn hộ',
+          groupCode: '07', topicCode: 'AEROSHIELD27F', className: '9A2 — CLB STEM',
+          category: 'Hóa học & Vật liệu', judgeName: 'Cô Nguyễn Lan Anh (GK 3)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-20', signDateMode: 'score',
+          scores: { isef_1: 9.5, isef_2: 14, isef_3: 18.5, isef_4: 19, isef_5: 31 },
+          notes: {}, overallComment: 'Tính sáng tạo và an toàn cháy nổ rất ấn tượng, giàu tiềm năng ứng dụng thực tế.',
+          photos: [], total: 92, grade: 'Xuất sắc'
+        },
+        {
+          id: 'demo-gk2-p3', frameworkId: 'ib',
+          projectName: 'Mô hình vòng tuần hoàn của nước khép kín',
+          groupCode: '04', topicCode: 'TUANHOANNUOC', className: '6A3 — KHTN 6',
+          category: 'Sinh học & Môi trường', judgeName: 'TS. Trần Minh Quân (GK 2)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-19', signDateMode: 'score',
+          scores: { ib_1: 19, ib_2: 18, ib_3: 19, ib_4: 18 },
+          notes: {}, overallComment: 'Đạt yêu cầu kiến thức KHTN 6, mô hình trình bày sạch đẹp.',
+          photos: [], total: 74, grade: 'Đạt'
+        },
+        {
+          id: 'demo-gk3-p3', frameworkId: 'ib',
+          projectName: 'Mô hình vòng tuần hoàn của nước khép kín',
+          groupCode: '04', topicCode: 'TUANHOANNUOC', className: '6A3 — KHTN 6',
+          category: 'Sinh học & Môi trường', judgeName: 'Cô Nguyễn Lan Anh (GK 3)',
+          schoolName: 'Trường THCS Trưng Vương', scoreDate: '2026-12-20', signDateMode: 'score',
+          scores: { ib_1: 21, ib_2: 20.5, ib_3: 22, ib_4: 20.5 },
+          notes: {}, overallComment: 'Phù hợp lứa tuổi lớp 6, giải thích rõ quá trình bay hơi — ngưng tụ.',
+          photos: [], total: 84, grade: 'Tốt / Khá'
+        }
+      ];
+      let added = 0;
+      demo.forEach(d => {
+        if (!state.projects.some(p => p.id === d.id)) {
+          state.projects.push(d);
+          added++;
+        }
+      });
+      saveProjectsToStorage();
+      renderLeaderboard();
+      showToast(added > 0 ? `Đã thêm ${added} phiếu mẫu của 2 giám khảo để đối chiếu thống kê.` : 'Các phiếu mẫu 3 giám khảo đã có sẵn.');
     }
 
     function updateDistChart(counts) {
@@ -3849,6 +5302,91 @@
       });
 
       document.getElementById('saveProjectBtn').addEventListener('click', saveCurrentProject);
+
+      // Cloud Sync Initialization & Listeners
+      loadSyncConfig();
+      if (syncCfg.judgeName) {
+        const jEl = document.getElementById('judgeName');
+        if (jEl && !jEl.value.trim()) jEl.value = syncCfg.judgeName;
+      }
+      updateSyncStatusUI();
+      restartSyncTimer();
+      if (syncCfg.endpoint && syncCfg.room) {
+        pullFromCloud(true);
+      }
+
+      const openSyncBtn = document.getElementById('openCloudSyncBtn');
+      const headerSyncPill = document.getElementById('headerSyncPill');
+      const closeSyncBtn = document.getElementById('cloudSyncCloseBtn');
+      const syncModal = document.getElementById('cloudSyncModal');
+      if (openSyncBtn) openSyncBtn.addEventListener('click', openCloudSyncModal);
+      if (headerSyncPill) headerSyncPill.addEventListener('click', openCloudSyncModal);
+      if (closeSyncBtn) closeSyncBtn.addEventListener('click', closeCloudSyncModal);
+      if (syncModal) syncModal.addEventListener('click', (e) => { if (e.target === syncModal) closeCloudSyncModal(); });
+
+      const syncNowBtn = document.getElementById('syncNowBtn');
+      if (syncNowBtn) syncNowBtn.addEventListener('click', () => pullFromCloud(false));
+      const syncPullModalBtn = document.getElementById('syncPullNowModalBtn');
+      if (syncPullModalBtn) syncPullModalBtn.addEventListener('click', () => pullFromCloud(false));
+      const syncPushAllBtn = document.getElementById('syncPushAllBtn');
+      if (syncPushAllBtn) syncPushAllBtn.addEventListener('click', () => pushProjectsToCloud(state.projects, false));
+
+      const copyInv1 = document.getElementById('copyInviteLinkBtn');
+      const copyInv2 = document.getElementById('copyInviteLinkModalBtn');
+      if (copyInv1) copyInv1.addEventListener('click', copyInviteLink);
+      if (copyInv2) copyInv2.addEventListener('click', copyInviteLink);
+
+      const copyScriptBtn = document.getElementById('copyAppsScriptBtn');
+      if (copyScriptBtn) {
+        copyScriptBtn.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => {
+              showToast('Đã sao chép mã Google Apps Script!');
+              setSyncFeedback('Đã sao chép mã Google Apps Script vào bộ nhớ tạm.', false);
+            });
+          } else {
+            setSyncFeedback('Hãy bôi đen khung mã bên dưới và nhấn Ctrl+C để sao chép.', false);
+          }
+        });
+      }
+
+      const saveSyncBtn = document.getElementById('saveCloudSyncBtn');
+      if (saveSyncBtn) {
+        saveSyncBtn.addEventListener('click', () => {
+          const ep = document.getElementById('syncEndpointInput').value.trim();
+          const rm = document.getElementById('syncRoomInput').value.trim().toUpperCase() || 'STEM-TV-2026';
+          const jn = document.getElementById('syncJudgeDefaultInput').value.trim();
+          const iv = Number(document.getElementById('syncIntervalSelect').value) || 0;
+          const ap = document.getElementById('syncAutoPushCheck').checked;
+          if (!ep || !ep.startsWith('https://')) {
+            setSyncFeedback('Vui lòng nhập URL Web App hợp lệ (bắt đầu bằng https://script.google.com/.../exec).', true);
+            return;
+          }
+          syncCfg = { ...syncCfg, endpoint: ep, room: rm, judgeName: jn, intervalSec: iv, autoPush: ap };
+          if (jn) {
+            const jEl = document.getElementById('judgeName');
+            if (jEl) jEl.value = jn;
+          }
+          saveSyncConfig();
+          updateSyncStatusUI();
+          restartSyncTimer();
+          pullFromCloud(false);
+        });
+      }
+
+      const disableSyncBtn = document.getElementById('disableCloudSyncBtn');
+      if (disableSyncBtn) {
+        disableSyncBtn.addEventListener('click', () => {
+          syncCfg.endpoint = '';
+          syncCfg.intervalSec = 0;
+          syncCfg.lastSyncAt = '';
+          saveSyncConfig();
+          restartSyncTimer();
+          updateSyncStatusUI();
+          setSyncFeedback('Đã ngắt kết nối đồng bộ. Các phiếu đã lưu trên máy vẫn được giữ nguyên.', false);
+          showToast('Đã chuyển về chế độ cục bộ.');
+        });
+      }
       document.getElementById('newProjectBtn').addEventListener('click', resetNewProject);
       document.getElementById('printSheetBtn').addEventListener('click', handlePrint);
       document.getElementById('exportWordBtn').addEventListener('click', handleExportWord);
@@ -3866,6 +5404,81 @@
       document.getElementById('filterGrade').addEventListener('change', renderLeaderboard);
       document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
       document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+      const exportSummaryBtn = document.getElementById('exportBoardSummaryCsvBtn');
+      if (exportSummaryBtn) exportSummaryBtn.addEventListener('click', exportBoardSummaryCsv);
+
+      const printBoardBtn = document.getElementById('printBoardReportBtn');
+      if (printBoardBtn) printBoardBtn.addEventListener('click', printBoardReport);
+
+      const seedBtn = document.getElementById('seedMultiJudgeBtn');
+      if (seedBtn) seedBtn.addEventListener('click', seedMultiJudgeDemoData);
+
+      const modeAggBtn = document.getElementById('boardModeAggBtn');
+      const modeRawBtn = document.getElementById('boardModeRawBtn');
+      if (modeAggBtn) modeAggBtn.addEventListener('click', () => { state.boardMode = 'agg'; renderLeaderboard(); });
+      if (modeRawBtn) modeRawBtn.addEventListener('click', () => { state.boardMode = 'raw'; renderLeaderboard(); });
+
+      const rankMethodEl = document.getElementById('rankingMethod');
+      if (rankMethodEl) rankMethodEl.addEventListener('change', (e) => { state.rankingMethod = e.target.value; renderLeaderboard(); });
+
+      const lamEl = document.getElementById('consensusLambda');
+      if (lamEl) lamEl.addEventListener('change', (e) => { state.consensusLambda = Number(e.target.value) || 0; renderLeaderboard(); });
+
+      const tbEl = document.getElementById('tieBreaker');
+      if (tbEl) tbEl.addEventListener('change', (e) => { state.tieBreaker = e.target.value; renderLeaderboard(); });
+
+      const flagOnlyEl = document.getElementById('filterFlagOnly');
+      if (flagOnlyEl) flagOnlyEl.addEventListener('change', renderLeaderboard);
+
+      const auditCloseBtn = document.getElementById('auditModalClose');
+      if (auditCloseBtn) auditCloseBtn.addEventListener('click', closeProjectAuditModal);
+
+      const auditModalEl = document.getElementById('projectAuditModal');
+      if (auditModalEl) auditModalEl.addEventListener('click', (e) => { if (e.target === auditModalEl) closeProjectAuditModal(); });
+
+      const mergeInput = document.getElementById('mergeJsonInput');
+      if (mergeInput) {
+        mergeInput.addEventListener('change', (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          let addedCount = 0;
+          let updatedCount = 0;
+          let processed = 0;
+          files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              try {
+                const arr = JSON.parse(ev.target.result);
+                if (!Array.isArray(arr)) throw new Error('Invalid');
+                arr.forEach(item => {
+                  if (!item || typeof item !== 'object') return;
+                  const id = item.id || `imp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+                  item.id = id;
+                  const existingIdx = state.projects.findIndex(p => p.id === id);
+                  if (existingIdx >= 0) {
+                    state.projects[existingIdx] = item;
+                    updatedCount++;
+                  } else {
+                    state.projects.push(item);
+                    addedCount++;
+                  }
+                });
+              } catch (err) {
+                showToast(`File "${file.name}" không đúng định dạng JSON.`);
+              } finally {
+                processed++;
+                if (processed === files.length) {
+                  saveProjectsToStorage();
+                  renderLeaderboard();
+                  showToast(`Đã gộp ${files.length} file JSON: thêm ${addedCount}, cập nhật ${updatedCount} phiếu.`);
+                }
+              }
+            };
+            reader.readAsText(file);
+          });
+          e.target.value = '';
+        });
+      }
 
       document.getElementById('importJsonInput').addEventListener('change', (e) => {
         const file = e.target.files[0];

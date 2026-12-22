@@ -382,6 +382,48 @@
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm font-medium shadow-xl"></div>
 
   <!-- Confirm Modal -->
+  <!-- IMPORT FROM "HỆ THỐNG CHẤM ĐIỂM DỰ ÁN STEM (APP GIÁM KHẢO)" MODAL -->
+  <div id="importSheetAppModal" class="no-print hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-4">
+        <div>
+          <p class="editorial-eyebrow">Tích hợp ứng dụng liên kết · Google Sheets</p>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">Nhập dữ liệu từ "App Giám khảo" (6 tiêu chí TC1–TC6)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Tự động nhận diện bảng <strong>Dữ liệu chấm</strong> (Timestamp, Mã GK, Tên Giám khảo, Mã DA, Tên dự án, TC1–TC6, Tổng điểm, Nhận xét).</p>
+        </div>
+        <button id="importSheetAppCloseBtn" type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Đóng</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5">
+          <div class="text-blue-900">
+            <strong>Nguồn đã liên kết:</strong> Hệ thống Chấm điểm Dự án STEM (App Giám khảo) — 16 dự án (<code>DA01</code>–<code>DA16</code>).
+          </div>
+          <a href="https://docs.google.com/spreadsheets/d/17tF6rJeZcYnlQO5bSpFBZF21oXTQX8_KV6hZkuOZZYQ/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800 transition">Mở Google Sheet gốc ↗</a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Tải file .CSV từ tab "Dữ liệu chấm"
+            <input id="importSheetAppFileInput" type="file" accept=".csv,.tsv,.txt,text/csv" class="hidden">
+          </label>
+          <span class="text-slate-400">hoặc copy toàn bộ vùng dữ liệu tab <strong>Dữ liệu chấm</strong> rồi dán thẳng vào ô bên dưới:</span>
+        </div>
+
+        <textarea id="importSheetAppText" rows="7" placeholder="Timestamp&#9;Mã GK&#9;Tên Giám khảo&#9;Mã DA&#9;Tên dự án&#9;TC1_KhoaHoc (15)&#9;TC2_QuyTrinh (20)&#9;TC3_SanPham (25)&#9;TC4_SangTao (15)&#9;TC5_TrinhBay (15)&#9;TC6_TacDong (10)&#9;Tổng điểm (100)&#9;Nhận xét&#10;20/12/2026 19:02:11&#9;GK02&#9;Thầy Nguyễn Kiêm Tuấn&#9;DA01&#9;Hệ thống tưới tiêu tự động&#9;10&#9;14&#9;22&#9;10&#9;12&#9;8&#9;76&#9;..." class="w-full rounded-xl border border-slate-300 p-3 font-mono text-[11px] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-200"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+            <input id="importSheetAppAutoSync" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+            Đồng thời đẩy lên phòng đồng bộ trực tuyến (nếu đang kết nối)
+          </label>
+          <button id="importSheetAppRunBtn" type="button" class="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white hover:bg-slate-800 transition">Phân tích &amp; Gộp vào Bảng xếp hạng</button>
+        </div>
+
+        <div id="importSheetAppFeedback" class="hidden rounded-xl border px-3.5 py-2.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MULTI-DEVICE CLOUD SYNC MODAL -->
   <div id="cloudSyncModal" class="no-print hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-6">
     <div class="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
@@ -807,6 +849,9 @@
               + Gộp phiếu BGK (JSON)
               <input id="mergeJsonInput" type="file" accept=".json,application/json" multiple class="hidden">
             </label>
+            <button id="openImportSheetAppBtn" type="button" class="rounded-lg border border-blue-300 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100 transition">
+              Nhập từ App Giám khảo (Sheet)
+            </button>
             <button id="seedMultiJudgeBtn" type="button" class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition">
               + Tải mẫu 3 GK
             </button>
@@ -964,6 +1009,7 @@
               <option value="ngss">NGSS 3D &amp; 5E</option>
               <option value="ib">IB MYP Design</option>
               <option value="bloom">Bloom &amp; SOLO</option>
+              <option value="gk6">App Giám khảo (6 TC)</option>
             </select>
             <select id="filterGrade" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
               <option value="all">Tất cả xếp loại</option>
@@ -1893,6 +1939,50 @@
             levels: ['Dừng lại ở sản phẩm đơn lẻ', 'Nêu ý tưởng mở rộng nhưng chưa khả thi', 'Đề xuất cải tiến rõ ràng, có cơ sở', 'Khái quát hóa xuất sắc, mở hướng nghiên cứu mới']
           }
         ]
+      },
+      gk6: {
+        id: 'gk6',
+        shortName: 'App Giám khảo (6 TC)',
+        name: 'Khung 6 tiêu chí — Hệ thống Chấm điểm Dự án STEM (App Giám khảo)',
+        org: 'Tích hợp từ Google Sheets: Hệ thống Chấm điểm Dự án STEM (App Giám khảo)',
+        badge: '6 TC · 100đ',
+        foundation: 'Khung đánh giá thực tiễn gồm 6 tiêu chí (TC1–TC6) đồng bộ trực tiếp với bảng "Dữ liệu chấm" của ứng dụng Giám khảo: Khoa học (15) – Quy trình (20) – Sản phẩm (25) – Sáng tạo (15) – Trình bày (15) – Tác động (10).',
+        rationale: 'Tối ưu cho ngày hội / cuộc thi STEM cấp trường cần đối chiếu và nạp thẳng dữ liệu từ Google Sheets "App Giám khảo" sang nền tảng tổng hợp đa tiêu chuẩn.',
+        focus: 'Trọng tâm 25% vào nguyên mẫu/sản phẩm hoạt động thực tế và 20% vào quy trình thực hiện, cân bằng giữa khoa học, sáng tạo, phản biện và tác động cộng đồng.',
+        bestFor: 'Dự án STEM cấp trường (đồng bộ từ App Giám khảo 16+ dự án DA01–DA16).',
+        weights: [15, 20, 25, 15, 15, 10],
+        criteria: [
+          {
+            id: 'gk6_1', code: 'TC1', name: 'Cơ sở khoa học & Đặt vấn đề', max: 15,
+            desc: 'Xác định rõ nhu cầu thực tiễn, giải thích đúng kiến thức khoa học nền tảng của dự án.',
+            levels: ['Vấn đề chưa rõ, thiếu cơ sở khoa học', 'Nêu được ý tưởng nhưng giải thích còn sơ sài', 'Đặt vấn đề rõ ràng, vận dụng đúng kiến thức', 'Lập luận khoa học sắc bén, gắn bối cảnh thực tiễn']
+          },
+          {
+            id: 'gk6_2', code: 'TC2', name: 'Quy trình thực hiện & Thiết kế', max: 20,
+            desc: 'Kế hoạch thiết kế, phân công nhóm, sơ đồ/bản vẽ và quy trình thử nghiệm rõ ràng.',
+            levels: ['Thiếu kế hoạch và quy trình thử nghiệm', 'Có các bước cơ bản nhưng chưa kiểm chứng lặp lại', 'Quy trình rõ ràng, có thử nghiệm và điều chỉnh', 'Quy trình khoa học, kiểm soát biến số và lặp tối ưu']
+          },
+          {
+            id: 'gk6_3', code: 'TC3', name: 'Nguyên mẫu / Sản phẩm hoạt động', max: 25,
+            desc: 'Mức độ hoàn thiện, tính ổn định và khả năng vận hành thực tế của nguyên mẫu khi chấm.',
+            levels: ['Sản phẩm chưa hoạt động hoặc chỉ có ý tưởng', 'Nguyên mẫu sơ khai, hoạt động chưa ổn định', 'Sản phẩm hoạt động đúng mục tiêu thiết kế', 'Nguyên mẫu hoàn thiện cao, ổn định và tin cậy']
+          },
+          {
+            id: 'gk6_4', code: 'TC4', name: 'Tính sáng tạo & Điểm mới', max: 15,
+            desc: 'Chỉ ra điểm khác biệt, cải tiến mới so với giải pháp hoặc sản phẩm có sẵn trên thị trường.',
+            levels: ['Trùng lặp giải pháp có sẵn, ít cải tiến', 'Có điều chỉnh nhỏ về hình thức hoặc vật liệu', 'Cải tiến thiết thực, nêu rõ điểm mới', 'Ý tưởng đột phá, giải quyết vấn đề theo cách riêng']
+          },
+          {
+            id: 'gk6_5', code: 'TC5', name: 'Trình bày & Phản biện', max: 15,
+            desc: 'Khả năng thuyết trình mạch lạc, phối hợp nhóm và trả lời câu hỏi phản biện của BGK.',
+            levels: ['Trình bày lúng túng, chưa trả lời được câu hỏi', 'Phân vai cơ bản, trả lời còn thiếu ý', 'Thuyết trình rõ ràng, phản biện đúng trọng tâm', 'Tự tin, làm chủ kiến thức và thuyết phục cao']
+          },
+          {
+            id: 'gk6_6', code: 'TC6', name: 'Tác động & Giá trị ứng dụng', max: 10,
+            desc: 'Khả năng ứng dụng thực tế, chi phí hợp lý và giá trị mang lại cho cộng đồng/học đường.',
+            levels: ['Khó áp dụng ngoài phạm vi mô hình nhỏ', 'Có tiềm năng nhưng chi phí/vận hành còn hạn chế', 'Ứng dụng tốt trong phạm vi trường học hoặc gia đình', 'Tính nhân rộng cao, an toàn và thân thiện môi trường']
+          }
+        ]
       }
     };
 
@@ -2422,16 +2512,467 @@
       lastSyncAt: ''
     };
 
-    const APPS_SCRIPT_CODE = `// STEM Scoring Studio — Multi-Device Sync Backend (Google Sheets)
-// Tự động tạo sheet "PhieuCham" và khóa ghi đồng thời (LockService)
-function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName('PhieuCham');
-  if (!sh) {
-    sh = ss.insertSheet('PhieuCham');
-    sh.appendRow(['room', 'id', 'updatedAt', 'judgeName', 'groupCode', 'topicCode', 'projectName', 'frameworkId', 'total', 'grade', 'payloadJson']);
+    const APPS_SCRIPT_CODE = `// STEM Scoring Studio — Pro Multi-Sheet Sync Backend v2 (Google Sheets)
+// Tự động tạo & định dạng 3 sheet chuyên nghiệp:
+//   1. TongHop_XepHang  (Bảng xếp hạng khoa học tổng hợp theo dự án + KPI + cảnh báo hội chẩn)
+//   2. PhieuCham        (Dữ liệu gốc từng phiếu BGK, tiếng Việt chuẩn, ẩn cột JSON kỹ thuật)
+//   3. ThongKe_BGK      (Phân tích độ chặt/thoáng của từng giám khảo)
+
+var SHEET_RAW = 'PhieuCham';
+var SHEET_SUMMARY = 'TongHop_XepHang';
+var SHEET_JUDGES = 'ThongKe_BGK';
+var TZ = 'Asia/Ho_Chi_Minh';
+
+var FW_LABELS = {
+  isef: 'Regeneron ISEF',
+  edp: 'NASA / ABET EDP',
+  ngss: 'NGSS 3D & 5E',
+  ib: 'IB MYP Design',
+  bloom: 'Bloom & SOLO',
+  gk6: 'App Giám khảo (6 TC)'
+};
+
+var RAW_HEADERS = [
+  'Phòng chấm', 'Mã phiếu', 'Thời gian lưu (VN)', 'Giám khảo',
+  'Nhóm', 'Mã đề tài', 'Tên dự án STEM', 'Lớp / Khối',
+  'Lĩnh vực', 'Chuẩn chấm', 'Tổng điểm', 'Xếp loại',
+  'Nhận xét chung', 'payloadJson'
+];
+
+var COLORS = {
+  obsidian: '#111827',
+  accent: '#ea580c',
+  accentText: '#c2410c',
+  goldText: '#fcd34d',
+  paper: '#f8fafc',
+  warmBg: '#f4f2ed',
+  border: '#cbd5e1',
+  gridSoft: '#e2e8f0',
+  muted: '#64748b',
+  excBg: '#d1fae5', excFg: '#065f46',
+  goodBg: '#dbeafe', goodFg: '#1e40af',
+  passBg: '#fef3c7', passFg: '#92400e',
+  failBg: '#fee2e2', failFg: '#991b1b',
+  warnBg: '#fff7ed', warnFg: '#9a3412'
+};
+
+function fmtTimeVN_(isoOrDate) {
+  try {
+    var d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if (isNaN(d.getTime())) return String(isoOrDate || '');
+    return Utilities.formatDate(d, TZ, 'dd/MM/yyyy HH:mm');
+  } catch (e) {
+    return String(isoOrDate || '');
   }
-  return sh;
+}
+
+function padGroup_(g) {
+  var s = String(g == null ? '' : g).trim();
+  if (/^\\d+$/.test(s) && s.length < 2) s = '0' + s;
+  return s ? "'" + s : '';
+}
+
+function gradeOf_(score) {
+  if (score >= 90) return 'Xuất sắc';
+  if (score >= 75) return 'Tốt / Khá';
+  if (score >= 50) return 'Đạt';
+  return 'Cần cải thiện';
+}
+
+function styleGradeCell_(cell, grade) {
+  var bg = COLORS.failBg, fg = COLORS.failFg;
+  if (grade === 'Xuất sắc') { bg = COLORS.excBg; fg = COLORS.excFg; }
+  else if (grade === 'Tốt / Khá') { bg = COLORS.goodBg; fg = COLORS.goodFg; }
+  else if (grade === 'Đạt') { bg = COLORS.passBg; fg = COLORS.passFg; }
+  cell.setBackground(bg).setFontColor(fg).setFontWeight('bold').setHorizontalAlignment('center');
+}
+
+function readAllRecords_(sh) {
+  var data = sh.getDataRange().getValues();
+  if (data.length < 2) return [];
+  var headers = data[0].map(function(h) { return String(h || '').trim(); });
+  var jsonCol = headers.indexOf('payloadJson');
+  var roomCol = headers.indexOf('room');
+  if (roomCol === -1) roomCol = headers.indexOf('Phòng chấm');
+  var timeCol = headers.indexOf('updatedAt');
+  if (timeCol === -1) timeCol = headers.indexOf('Thời gian lưu (VN)');
+
+  var records = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    if (jsonCol === -1) continue;
+    var rawJson = String(row[jsonCol] || '').trim();
+    if (!rawJson) continue;
+    try {
+      var obj = JSON.parse(rawJson);
+      if (!obj || !obj.id) continue;
+      records.push({
+        room: String((roomCol >= 0 ? row[roomCol] : obj.room) || 'DEFAULT').trim().toUpperCase(),
+        updatedAt: obj.syncedAt || (timeCol >= 0 ? row[timeCol] : '') || obj.scoreDate || '',
+        obj: obj
+      });
+    } catch (e) {}
+  }
+  return records;
+}
+
+function buildRawSheet_(ss, records) {
+  var sh = ss.getSheetByName(SHEET_RAW);
+  if (!sh) sh = ss.insertSheet(SHEET_RAW);
+  sh.clear();
+  if (sh.getFilter()) sh.getFilter().remove();
+
+  // Header
+  sh.getRange(1, 1, 1, RAW_HEADERS.length).setValues([RAW_HEADERS]);
+  sh.getRange(1, 1, 1, RAW_HEADERS.length)
+    .setBackground(COLORS.obsidian)
+    .setFontColor('#ffffff')
+    .setFontWeight('bold')
+    .setFontFamily('Arial')
+    .setFontSize(10)
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle')
+    .setWrap(true);
+  sh.setRowHeight(1, 34);
+  sh.setFrozenRows(1);
+
+  if (records.length > 0) {
+    var rows = records.map(function(rec) {
+      var p = rec.obj;
+      var total = Number(p.total) || 0;
+      var grade = p.grade || gradeOf_(total);
+      var fwName = FW_LABELS[p.frameworkId] || String(p.frameworkId || '').toUpperCase();
+      return [
+        rec.room,
+        String(p.id || ''),
+        fmtTimeVN_(rec.updatedAt),
+        String(p.judgeName || 'Chưa ghi tên GK'),
+        padGroup_(p.groupCode),
+        String(p.topicCode || '').toUpperCase(),
+        String(p.projectName || ''),
+        String(p.className || ''),
+        String(p.category || ''),
+        fwName,
+        total,
+        grade,
+        String(p.overallComment || ''),
+        JSON.stringify(p)
+      ];
+    });
+
+    var bodyRange = sh.getRange(2, 1, rows.length, RAW_HEADERS.length);
+    bodyRange.setValues(rows)
+      .setFontFamily('Arial')
+      .setFontSize(10)
+      .setVerticalAlignment('middle')
+      .setBorder(true, true, true, true, true, true, COLORS.gridSoft, SpreadsheetApp.BorderStyle.SOLID);
+
+    // Striping & alignments
+    for (var r = 0; r < rows.length; r++) {
+      var rn = r + 2;
+      if (r % 2 === 1) sh.getRange(rn, 1, 1, 13).setBackground(COLORS.paper);
+      sh.setRowHeight(rn, 28);
+      styleGradeCell_(sh.getRange(rn, 12), rows[r][11]);
+    }
+
+    sh.getRange(2, 1, rows.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
+    sh.getRange(2, 2, rows.length, 1).setFontColor(COLORS.muted).setFontSize(9);
+    sh.getRange(2, 3, rows.length, 1).setHorizontalAlignment('center').setFontSize(9).setFontColor(COLORS.muted);
+    sh.getRange(2, 5, rows.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
+    sh.getRange(2, 6, rows.length, 1).setFontWeight('bold');
+    sh.getRange(2, 7, rows.length, 1).setWrap(true);
+    sh.getRange(2, 10, rows.length, 1).setHorizontalAlignment('center');
+    sh.getRange(2, 11, rows.length, 1).setNumberFormat('0.0').setHorizontalAlignment('right').setFontWeight('bold').setFontColor(COLORS.accentText);
+    sh.getRange(2, 13, rows.length, 1).setWrap(true).setFontSize(9);
+
+    sh.getRange(1, 1, rows.length + 1, 13).createFilter();
+  }
+
+  var widths = [115, 135, 125, 155, 65, 150, 230, 120, 155, 125, 85, 110, 260, 120];
+  for (var c = 0; c < widths.length; c++) sh.setColumnWidth(c + 1, widths[c]);
+  sh.hideColumns(14); // Ẩn cột payloadJson cho giao diện sạch sẽ
+  sh.setTabColor('#ea580c');
+}
+
+function mean_(arr) {
+  if (!arr.length) return 0;
+  var s = 0;
+  for (var i = 0; i < arr.length; i++) s += arr[i];
+  return s / arr.length;
+}
+
+function sdSample_(arr) {
+  if (arr.length <= 1) return 0;
+  var m = mean_(arr);
+  var s = 0;
+  for (var i = 0; i < arr.length; i++) s += Math.pow(arr[i] - m, 2);
+  return Math.sqrt(s / (arr.length - 1));
+}
+
+function median_(arr) {
+  if (!arr.length) return 0;
+  var s = arr.slice().sort(function(a, b) { return a - b; });
+  var mid = Math.floor(s.length / 2);
+  return s.length % 2 === 0 ? (s[mid - 1] + s[mid]) / 2 : s[mid];
+}
+
+function trimmedMean_(arr) {
+  if (arr.length < 3) return mean_(arr);
+  var s = arr.slice().sort(function(a, b) { return a - b; });
+  return mean_(s.slice(1, -1));
+}
+
+function buildSummarySheet_(ss, records) {
+  var sh = ss.getSheetByName(SHEET_SUMMARY);
+  if (!sh) sh = ss.insertSheet(SHEET_SUMMARY, 0);
+  sh.clear();
+  sh.setHiddenGridlines(true);
+
+  var groups = {};
+  var judgeSet = {};
+  records.forEach(function(rec) {
+    var p = rec.obj;
+    var jName = String(p.judgeName || 'Chưa ghi tên GK').trim();
+    judgeSet[jName] = true;
+    var g = String(p.groupCode || '').trim().toUpperCase();
+    var t = String(p.topicCode || '').trim().toUpperCase();
+    var key = rec.room + '::' + (g || '00') + '::' + (t || String(p.projectName || p.id).toUpperCase());
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(rec);
+  });
+
+  var items = Object.keys(groups).map(function(key) {
+    var list = groups[key];
+    var rep = list[list.length - 1].obj;
+    var room = list[0].room;
+    var totals = list.map(function(x) { return Number(x.obj.total) || 0; });
+    var judges = [];
+    list.forEach(function(x) {
+      var jn = String(x.obj.judgeName || 'Chưa ghi tên GK').trim();
+      if (judges.indexOf(jn) === -1) judges.push(jn);
+    });
+    var avg = mean_(totals);
+    var trim = trimmedMean_(totals);
+    var med = median_(totals);
+    var sd = sdSample_(totals);
+    var mn = Math.min.apply(null, totals);
+    var mx = Math.max.apply(null, totals);
+    var rng = mx - mn;
+    var flag = list.length >= 2 && (rng >= 12 || sd >= 8);
+    return {
+      room: room,
+      groupCode: rep.groupCode || '',
+      topicCode: String(rep.topicCode || '').toUpperCase(),
+      projectName: rep.projectName || '',
+      category: rep.category || '',
+      n: list.length,
+      judges: judges.join(', '),
+      avg: avg,
+      trim: trim,
+      med: med,
+      sd: sd,
+      min: mn,
+      max: mx,
+      rng: rng,
+      grade: gradeOf_(avg),
+      flag: flag
+    };
+  });
+
+  items.sort(function(a, b) {
+    if (Math.abs(b.avg - a.avg) > 0.001) return b.avg - a.avg;
+    return a.sd - b.sd;
+  });
+
+  var multiItems = items.filter(function(x) { return x.n >= 2; });
+  var meanSd = multiItems.length ? mean_(multiItems.map(function(x) { return x.sd; })) : null;
+  var flagCount = items.filter(function(x) { return x.flag; }).length;
+
+  // Title banner
+  var totalCols = 16;
+  sh.getRange(1, 1, 1, totalCols).merge()
+    .setValue('BẢNG TỔNG HỢP & ĐỀ XUẤT XẾP HẠNG DỰ ÁN STEM')
+    .setBackground(COLORS.obsidian)
+    .setFontColor('#ffffff')
+    .setFontFamily('Arial')
+    .setFontSize(14)
+    .setFontWeight('bold')
+    .setVerticalAlignment('middle')
+    .setHorizontalAlignment('left');
+  sh.setRowHeight(1, 40);
+
+  sh.getRange(2, 1, 1, totalCols).merge()
+    .setValue('Cập nhật tự động: ' + fmtTimeVN_(new Date()) + ' (GMT+7)  ·  Ngưỡng cảnh báo hội chẩn: Biên độ (Max−Min) ≥ 12đ hoặc SD ≥ 8đ khi có ≥ 2 phiếu BGK')
+    .setBackground('#1f2937')
+    .setFontColor(COLORS.goldText)
+    .setFontFamily('Arial')
+    .setFontSize(9)
+    .setVerticalAlignment('middle');
+  sh.setRowHeight(2, 24);
+
+  // KPI strip (Row 4-5)
+  sh.setRowHeight(3, 12);
+  var kpis = [
+    [1, 3, 'DỰ ÁN HỢP NHẤT', items.length, '#ffffff', COLORS.obsidian],
+    [4, 6, 'TỔNG PHIẾU BGK', records.length, '#ffffff', COLORS.obsidian],
+    [7, 9, 'GIÁM KHẢO THAM GIA', Object.keys(judgeSet).length, '#ffffff', COLORS.accentText],
+    [10, 12, 'ĐỘ LỆCH TB (SD)', meanSd !== null ? meanSd.toFixed(2) : '—', '#ffffff', '#1e40af'],
+    [13, 16, 'DỰ ÁN CẦN HỘI CHẨN', flagCount, flagCount > 0 ? COLORS.warnBg : '#ecfdf5', flagCount > 0 ? COLORS.warnFg : '#065f46']
+  ];
+  kpis.forEach(function(k) {
+    sh.getRange(4, k[0], 1, k[1] - k[0] + 1).merge()
+      .setValue(k[2]).setBackground(k[4]).setFontColor(COLORS.muted)
+      .setFontFamily('Arial').setFontSize(8).setFontWeight('bold').setHorizontalAlignment('center')
+      .setBorder(true, true, false, true, false, false, COLORS.border, SpreadsheetApp.BorderStyle.SOLID);
+    sh.getRange(5, k[0], 1, k[1] - k[0] + 1).merge()
+      .setValue(k[3]).setBackground(k[4]).setFontColor(k[5])
+      .setFontFamily('Arial').setFontSize(16).setFontWeight('bold').setHorizontalAlignment('center')
+      .setBorder(false, true, true, true, false, false, COLORS.border, SpreadsheetApp.BorderStyle.SOLID);
+  });
+  sh.setRowHeight(4, 20);
+  sh.setRowHeight(5, 32);
+  sh.setRowHeight(6, 12);
+
+  // Table header (Row 7)
+  var headers = [
+    'Hạng', 'Phòng', 'Nhóm', 'Mã đề tài', 'Tên dự án STEM', 'Lĩnh vực',
+    'Số phiếu', 'Các giám khảo', 'TB gốc', 'Bỏ cực trị', 'Trung vị',
+    'SD', 'Min – Max', 'Xếp loại', 'Độ tin cậy', 'Căn cứ xếp hạng'
+  ];
+  sh.getRange(7, 1, 1, headers.length).setValues([headers])
+    .setBackground(COLORS.obsidian)
+    .setFontColor('#ffffff')
+    .setFontFamily('Arial')
+    .setFontSize(9)
+    .setFontWeight('bold')
+    .setHorizontalAlignment('center')
+    .setVerticalAlignment('middle')
+    .setWrap(true);
+  sh.setRowHeight(7, 34);
+  sh.setFrozenRows(7);
+
+  if (items.length > 0) {
+    var rows = items.map(function(it, idx) {
+      var rank = idx + 1;
+      var status = it.flag ? '⚠ Cần hội chẩn' : (it.n >= 2 ? 'Đồng thuận tốt' : 'Chờ thêm GK');
+      var rationale = 'TB ' + it.n + ' phiếu';
+      if (it.n >= 2) rationale += ' · SD=' + it.sd.toFixed(1) + ', biên độ ' + it.rng.toFixed(1) + 'đ';
+      if (idx + 1 < items.length) {
+        rationale += ' · hơn #' + (rank + 1) + ' +' + (it.avg - items[idx + 1].avg).toFixed(1) + 'đ';
+      }
+      return [
+        '#' + rank, it.room, padGroup_(it.groupCode), it.topicCode, it.projectName, it.category,
+        it.n, it.judges, it.avg, it.trim, it.med,
+        it.n >= 2 ? it.sd : '—',
+        it.n >= 2 ? (it.min.toFixed(1) + ' – ' + it.max.toFixed(1)) : it.min.toFixed(1),
+        it.grade, status, rationale
+      ];
+    });
+
+    sh.getRange(8, 1, rows.length, headers.length).setValues(rows)
+      .setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle')
+      .setBorder(true, true, true, true, true, true, COLORS.gridSoft, SpreadsheetApp.BorderStyle.SOLID);
+
+    for (var r = 0; r < rows.length; r++) {
+      var rn = r + 8;
+      var it = items[r];
+      sh.setRowHeight(rn, 30);
+      if (it.flag) sh.getRange(rn, 1, 1, headers.length).setBackground('#fffbeb');
+      else if (r % 2 === 1) sh.getRange(rn, 1, 1, headers.length).setBackground(COLORS.paper);
+
+      // Rank badge colors
+      var rankCell = sh.getRange(rn, 1).setHorizontalAlignment('center').setFontWeight('bold');
+      if (r === 0) rankCell.setBackground('#fef3c7').setFontColor('#92400e');
+      else if (r === 1) rankCell.setBackground('#e2e8f0').setFontColor('#1e293b');
+      else if (r === 2) rankCell.setBackground('#ffedd5').setFontColor('#9a3412');
+
+      styleGradeCell_(sh.getRange(rn, 14), it.grade);
+      sh.getRange(rn, 15).setHorizontalAlignment('center').setFontSize(9).setFontWeight('bold')
+        .setFontColor(it.flag ? COLORS.warnFg : (it.n >= 2 ? COLORS.excFg : COLORS.muted));
+    }
+
+    sh.getRange(8, 2, rows.length, 2).setHorizontalAlignment('center');
+    sh.getRange(8, 5, rows.length, 1).setWrap(true).setFontWeight('bold');
+    sh.getRange(8, 7, rows.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
+    sh.getRange(8, 8, rows.length, 1).setWrap(true).setFontSize(9);
+    sh.getRange(8, 9, rows.length, 1).setNumberFormat('0.0').setHorizontalAlignment('right').setFontWeight('bold').setFontColor(COLORS.accentText);
+    sh.getRange(8, 10, rows.length, 2).setNumberFormat('0.0').setHorizontalAlignment('right');
+    sh.getRange(8, 12, rows.length, 1).setNumberFormat('0.00').setHorizontalAlignment('right');
+    sh.getRange(8, 13, rows.length, 1).setHorizontalAlignment('center').setFontSize(9);
+    sh.getRange(8, 16, rows.length, 1).setWrap(true).setFontSize(9).setFontColor('#334155');
+  }
+
+  var widths = [58, 105, 58, 135, 225, 140, 68, 170, 72, 75, 72, 60, 88, 105, 115, 230];
+  for (var c = 0; c < widths.length; c++) sh.setColumnWidth(c + 1, widths[c]);
+  sh.setTabColor('#111827');
+}
+
+function buildJudgeSheet_(ss, records) {
+  var sh = ss.getSheetByName(SHEET_JUDGES);
+  if (!sh) sh = ss.insertSheet(SHEET_JUDGES);
+  sh.clear();
+  sh.setHiddenGridlines(true);
+
+  var allTotals = records.map(function(r) { return Number(r.obj.total) || 0; });
+  var globalAvg = mean_(allTotals);
+
+  var byJudge = {};
+  records.forEach(function(r) {
+    var name = String(r.obj.judgeName || 'Chưa ghi tên GK').trim();
+    if (!byJudge[name]) byJudge[name] = [];
+    byJudge[name].push(Number(r.obj.total) || 0);
+  });
+
+  sh.getRange(1, 1, 1, 7).merge()
+    .setValue('THỐNG KÊ MỨC ĐỘ CHẤM CỦA TỪNG GIÁM KHẢO')
+    .setBackground(COLORS.obsidian).setFontColor('#ffffff').setFontFamily('Arial')
+    .setFontSize(12).setFontWeight('bold').setVerticalAlignment('middle');
+  sh.setRowHeight(1, 34);
+
+  var headers = ['Giám khảo', 'Số phiếu', 'Điểm TB', 'Lệch so với HĐ', 'SD nội GK', 'Min – Max', 'Nhận định xu hướng'];
+  sh.getRange(2, 1, 1, headers.length).setValues([headers])
+    .setBackground('#334155').setFontColor('#ffffff').setFontFamily('Arial')
+    .setFontSize(9).setFontWeight('bold').setHorizontalAlignment('center').setVerticalAlignment('middle');
+  sh.setRowHeight(2, 28);
+  sh.setFrozenRows(2);
+
+  var names = Object.keys(byJudge).sort();
+  if (names.length > 0) {
+    var rows = names.map(function(n) {
+      var vals = byJudge[n];
+      var m = mean_(vals);
+      var diff = m - globalAvg;
+      var sd = sdSample_(vals);
+      var trend = vals.length < 2 ? 'Chưa đủ mẫu (1 bài)' : (diff <= -5 ? 'Chấm tương đối chặt' : (diff >= 5 ? 'Chấm tương đối thoáng' : 'Cân bằng với HĐ'));
+      return [n, vals.length, m, diff, vals.length >= 2 ? sd : '—', Math.min.apply(null, vals).toFixed(1) + ' – ' + Math.max.apply(null, vals).toFixed(1), trend];
+    });
+    sh.getRange(3, 1, rows.length, headers.length).setValues(rows)
+      .setFontFamily('Arial').setFontSize(10).setVerticalAlignment('middle')
+      .setBorder(true, true, true, true, true, true, COLORS.gridSoft, SpreadsheetApp.BorderStyle.SOLID);
+    sh.getRange(3, 2, rows.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
+    sh.getRange(3, 3, rows.length, 1).setNumberFormat('0.0').setHorizontalAlignment('right').setFontWeight('bold');
+    sh.getRange(3, 4, rows.length, 1).setNumberFormat('+0.0;-0.0;0.0').setHorizontalAlignment('right');
+    sh.getRange(3, 5, rows.length, 1).setNumberFormat('0.00').setHorizontalAlignment('right');
+    sh.getRange(3, 6, rows.length, 1).setHorizontalAlignment('center');
+    for (var r = 0; r < rows.length; r++) {
+      sh.setRowHeight(r + 3, 26);
+      if (r % 2 === 1) sh.getRange(r + 3, 1, 1, headers.length).setBackground(COLORS.paper);
+    }
+  }
+  var widths = [210, 80, 85, 115, 85, 100, 175];
+  for (var c = 0; c < widths.length; c++) sh.setColumnWidth(c + 1, widths[c]);
+  sh.setTabColor('#0f766e');
+}
+
+// Chạy hàm này 1 lần để nâng cấp & làm đẹp ngay bảng dữ liệu cũ đang có!
+function formatAndRebuildAllSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var raw = ss.getSheetByName(SHEET_RAW);
+  var records = raw ? readAllRecords_(raw) : [];
+  buildRawSheet_(ss, records);
+  buildSummarySheet_(ss, records);
+  buildJudgeSheet_(ss, records);
+  SpreadsheetApp.flush();
 }
 
 function jsonOut_(obj) {
@@ -2441,17 +2982,14 @@ function jsonOut_(obj) {
 
 function doGet(e) {
   var room = String((e && e.parameter && e.parameter.room) || '').trim().toUpperCase();
-  var sh = getSheet_();
-  var rows = sh.getDataRange().getValues();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var raw = ss.getSheetByName(SHEET_RAW);
+  var records = raw ? readAllRecords_(raw) : [];
   var list = [];
-  for (var i = 1; i < rows.length; i++) {
-    var rowRoom = String(rows[i][0] || '').trim().toUpperCase();
-    if (room && rowRoom !== room) continue;
-    try {
-      var obj = JSON.parse(rows[i][10]);
-      if (obj && obj.id) list.push(obj);
-    } catch (err) {}
-  }
+  records.forEach(function(rec) {
+    if (room && rec.room !== room) return;
+    list.push(rec.obj);
+  });
   return jsonOut_({ ok: true, room: room, count: list.length, projects: list });
 }
 
@@ -2462,35 +3000,38 @@ function doPost(e) {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var room = String(body.room || 'DEFAULT').trim().toUpperCase();
     var items = Array.isArray(body.projects) ? body.projects : (body.project ? [body.project] : []);
-    var sh = getSheet_();
-    var data = sh.getDataRange().getValues();
-    var indexMap = {};
-    for (var i = 1; i < data.length; i++) {
-      var key = String(data[i][0] || '').trim().toUpperCase() + '::' + String(data[i][1] || '');
-      indexMap[key] = i + 1; // 1-based sheet row
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var raw = ss.getSheetByName(SHEET_RAW);
+    var records = raw ? readAllRecords_(raw) : [];
+
+    var mapIdx = {};
+    for (var i = 0; i < records.length; i++) {
+      mapIdx[records[i].room + '::' + String(records[i].obj.id)] = i;
     }
+
     var nowIso = new Date().toISOString();
     var saved = 0;
     items.forEach(function(p) {
       if (!p || !p.id) return;
-      // Copy without oversized photos (> 40k chars) to stay within Google Sheets 50k cell limit
       var safeCopy = JSON.parse(JSON.stringify(p));
       if (safeCopy.photos && JSON.stringify(safeCopy.photos).length > 35000) {
         safeCopy.photos = [];
         safeCopy.photosOmittedOnSync = true;
       }
       safeCopy.syncedAt = nowIso;
-      var payloadStr = JSON.stringify(safeCopy);
-      var rowVals = [room, String(p.id), nowIso, String(p.judgeName || ''), String(p.groupCode || ''), String(p.topicCode || ''), String(p.projectName || ''), String(p.frameworkId || ''), Number(p.total) || 0, String(p.grade || ''), payloadStr];
       var key = room + '::' + String(p.id);
-      if (indexMap[key]) {
-        sh.getRange(indexMap[key], 1, 1, rowVals.length).setValues([rowVals]);
+      if (mapIdx[key] !== undefined) {
+        records[mapIdx[key]] = { room: room, updatedAt: nowIso, obj: safeCopy };
       } else {
-        sh.appendRow(rowVals);
-        indexMap[key] = sh.getLastRow();
+        mapIdx[key] = records.length;
+        records.push({ room: room, updatedAt: nowIso, obj: safeCopy });
       }
       saved++;
     });
+
+    buildRawSheet_(ss, records);
+    buildSummarySheet_(ss, records);
+    buildJudgeSheet_(ss, records);
     return jsonOut_({ ok: true, room: room, saved: saved, updatedAt: nowIso });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
@@ -3526,6 +4067,139 @@ function doPost(e) {
         openPrintPopup('Biên bản Tổng hợp & Đề xuất Xếp hạng BGK', reportHtml, 'portrait');
       } else {
         showToast('Không thể mở cửa sổ in.');
+      }
+    }
+
+    function parseDelimitedRows_(text) {
+      const cleaned = String(text || '').replace(/^\uFEFF/, '').trim();
+      if (!cleaned) return [];
+      const firstLine = cleaned.split(/\r?\n/)[0] || '';
+      const delim = firstLine.includes('\t') ? '\t' : ',';
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        const next = cleaned[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === delim) { row.push(field.trim()); field = ''; }
+          else if (ch === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+          else if (ch !== '\r') { field += ch; }
+        }
+      }
+      row.push(field.trim());
+      if (row.some(x => x !== '')) rows.push(row);
+      return rows;
+    }
+
+    function toNumVN_(v) {
+      if (v === null || v === undefined || v === '') return 0;
+      const s = String(v).trim().replace(',', '.');
+      const n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function importFromSheetAppText(rawText) {
+      const fb = document.getElementById('importSheetAppFeedback');
+      const showFb = (msg, isErr) => {
+        if (!fb) return;
+        fb.className = `rounded-xl border px-3.5 py-2.5 text-xs ${isErr ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`;
+        fb.textContent = msg;
+        fb.classList.remove('hidden');
+      };
+
+      const rows = parseDelimitedRows_(rawText);
+      if (rows.length < 2) {
+        showFb('Chưa có đủ dữ liệu. Hãy dán cả dòng tiêu đề và ít nhất 1 dòng điểm từ tab "Dữ liệu chấm".', true);
+        return;
+      }
+
+      const startIdx = /timestamp|mã\s*da|mã\s*gk|tên\s*dự\s*án/i.test(rows[0].join(' ')) ? 1 : 0;
+      let added = 0;
+      let updated = 0;
+      const importedItems = [];
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 12) continue;
+        const ts = r[0] || '';
+        const gkCode = (r[1] || 'GK01').toUpperCase();
+        const gkName = r[2] || gkCode;
+        const daCode = (r[3] || '').toUpperCase();
+        const projName = (r[4] || '').trim();
+        if (!daCode && !projName) continue;
+
+        const s1 = toNumVN_(r[5]);
+        const s2 = toNumVN_(r[6]);
+        const s3 = toNumVN_(r[7]);
+        const s4 = toNumVN_(r[8]);
+        const s5 = toNumVN_(r[9]);
+        const s6 = toNumVN_(r[10]);
+        const totalSheet = toNumVN_(r[11]);
+        const total = totalSheet > 0 ? totalSheet : (s1 + s2 + s3 + s4 + s5 + s6);
+        const comment = r.slice(12).join(' ').trim();
+
+        const numMatch = daCode.match(/\d+/);
+        const groupCode = numMatch ? numMatch[0].padStart(2, '0') : '01';
+        const topicCode = daCode || slugifyAscii(projName).slice(0, 14);
+
+        let dateStr = new Date().toISOString().slice(0, 10);
+        const dMatch = ts.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (dMatch) {
+          dateStr = `${dMatch[3]}-${dMatch[2].padStart(2, '0')}-${dMatch[1].padStart(2, '0')}`;
+        }
+
+        const stableId = `sheetapp-${topicCode}-${slugifyAscii(gkCode)}`;
+        const obj = {
+          id: stableId,
+          frameworkId: 'gk6',
+          projectName: projName || daCode,
+          groupCode,
+          topicCode,
+          className: '7S',
+          category: 'STEM (App Giám khảo)',
+          judgeName: `${gkName}${gkName.includes(gkCode) ? '' : ' (' + gkCode + ')'}`,
+          schoolName: 'Trường THCS Trưng Vương',
+          scoreDate: dateStr,
+          signDateMode: 'score',
+          scores: { gk6_1: s1, gk6_2: s2, gk6_3: s3, gk6_4: s4, gk6_5: s5, gk6_6: s6 },
+          notes: {},
+          overallComment: comment,
+          photos: [],
+          total: Number(total.toFixed(1)),
+          grade: getGrade(total).label
+        };
+
+        const exIdx = state.projects.findIndex(p => p.id === stableId);
+        if (exIdx >= 0) {
+          state.projects[exIdx] = obj;
+          updated++;
+        } else {
+          state.projects.push(obj);
+          added++;
+        }
+        importedItems.push(obj);
+      }
+
+      if (!importedItems.length) {
+        showFb('Không nhận diện được dòng điểm hợp lệ nào (cần ít nhất 12 cột theo cấu trúc tab "Dữ liệu chấm").', true);
+        return;
+      }
+
+      saveProjectsToStorage();
+      renderLeaderboard();
+      showFb(`Đã nhập ${importedItems.length} phiếu từ App Giám khảo (+${added} mới, ${updated} cập nhật) theo chuẩn 6 tiêu chí (gk6).`, false);
+      showToast(`Đã gộp ${importedItems.length} phiếu từ App Giám khảo vào Bảng xếp hạng.`);
+
+      const autoSync = document.getElementById('importSheetAppAutoSync');
+      if (autoSync && autoSync.checked && syncCfg.endpoint && syncCfg.room) {
+        pushProjectsToCloud(importedItems, false);
       }
     }
 
@@ -5313,6 +5987,51 @@ function doPost(e) {
       restartSyncTimer();
       if (syncCfg.endpoint && syncCfg.room) {
         pullFromCloud(true);
+      }
+
+      // Import from Google Sheets "App Giám khảo" (6 criteria)
+      const openImpSheetBtn = document.getElementById('openImportSheetAppBtn');
+      const impSheetModal = document.getElementById('importSheetAppModal');
+      const impSheetClose = document.getElementById('importSheetAppCloseBtn');
+      const impSheetRun = document.getElementById('importSheetAppRunBtn');
+      const impSheetFile = document.getElementById('importSheetAppFileInput');
+      if (openImpSheetBtn && impSheetModal) {
+        openImpSheetBtn.addEventListener('click', () => {
+          impSheetModal.classList.remove('hidden');
+          impSheetModal.classList.add('flex');
+        });
+      }
+      if (impSheetClose && impSheetModal) {
+        impSheetClose.addEventListener('click', () => {
+          impSheetModal.classList.add('hidden');
+          impSheetModal.classList.remove('flex');
+        });
+      }
+      if (impSheetModal) {
+        impSheetModal.addEventListener('click', (e) => {
+          if (e.target === impSheetModal) {
+            impSheetModal.classList.add('hidden');
+            impSheetModal.classList.remove('flex');
+          }
+        });
+      }
+      if (impSheetRun) {
+        impSheetRun.addEventListener('click', () => {
+          importFromSheetAppText(document.getElementById('importSheetAppText').value);
+        });
+      }
+      if (impSheetFile) {
+        impSheetFile.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            document.getElementById('importSheetAppText').value = ev.target.result || '';
+            importFromSheetAppText(ev.target.result || '');
+          };
+          reader.readAsText(f);
+          e.target.value = '';
+        });
       }
 
       const openSyncBtn = document.getElementById('openCloudSyncBtn');
